@@ -153,7 +153,10 @@
   .kampstand .k.voor b{color:var(--geel)}
   .kampstand .vs{color:var(--zacht);font-size:12px}
   .kampstand .wie{grid-column:1/-1;text-align:center;font-size:13px;color:var(--geel)}
-  .lijst li.metkamp{grid-template-columns:2em auto 1fr auto}
+  /* Kamp als achtergrond van je regel (actie 54.5): Scheveninge = blauw van de dorpsvlag, Duindorp = zwart */
+  .lijst li.kamp-schev,.lijst li.kamp-schev:nth-child(odd){background:linear-gradient(90deg,rgba(31,79,163,.85),rgba(31,79,163,.25) 70%,rgba(31,79,163,.1))}
+  .lijst li.kamp-duin,.lijst li.kamp-duin:nth-child(odd){background:linear-gradient(90deg,rgba(10,10,10,.85),rgba(10,10,10,.3) 70%,rgba(10,10,10,.12))}
+  .lijst li.kamp-schev .nr,.lijst li.kamp-duin .nr{color:#fff}
   .kv{display:inline-block;width:20px;height:14px;border-radius:3px;font:900 10px/14px Nunito,sans-serif;text-align:center;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
   .kv.schev{background:#1f4fa3}
   i.kv{font-style:normal;vertical-align:-2px;margin-right:3px}
@@ -290,7 +293,7 @@
     <button class="btn deel" id="deelBtn" type="button" hidden>Deel je scoâh in je story</button>
     <div class="kampkeuze" id="kampKeuze" hidden><p>Voâh welk kamp rauz jè?</p><div class="rij"><button class="btn kamp" type="button" data-kamp="schev" aria-pressed="false">Scheveninge</button><button class="btn kamp" type="button" data-kamp="duin" aria-pressed="false">Duindorp</button></div></div>
     <button class="btn" id="startBtn">Beginne, joh!</button>
-    <p class="maker" id="makerStart">Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a><span class="volg"><br>Volg me voâh mooie Haagse plaatjes!<br><a class="en" lang="en" href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">Follow for Hague photos</a></span><span class="versie" id="versie"><br>versie 2026-12-19f</span></p>
+    <p class="maker" id="makerStart">Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a><span class="volg"><br>Volg me voâh mooie Haagse plaatjes!<br><a class="en" lang="en" href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">Follow for Hague photos</a></span><span class="versie" id="versie"><br>versie 2026-12-19g</span></p>
   </div>
 </div>
 
@@ -849,11 +852,8 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
     const nr = document.createElement('span'); nr.className = 'nr'; nr.textContent = plek;
     const a = document.createElement('a'); a.href = 'https://www.instagram.com/' + encodeURIComponent(x.insta) + '/'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '@' + x.insta;
     const b = document.createElement('b'); b.textContent = x.score;
-    if (KERST) {   // vlaggetje van het kamp (chat 54.1)
-      const k = KAMPE[x.kamp] && x.kamp !== 'geen' ? x.kamp : 'geen', v = document.createElement('span');
-      v.className = 'kv ' + k; v.textContent = k === 'schev' ? 'S' : k === 'duin' ? 'D' : ''; if (k !== 'geen') v.title = KAMPE[k].naam;
-      li.classList.add('metkamp'); li.append(nr, v, a, b);
-    } else li.append(nr, a, b);
+    if (KERST && (x.kamp === 'schev' || x.kamp === 'duin')) { li.classList.add('kamp-' + x.kamp); li.title = KAMPE[x.kamp].naam; }   // kamp als achtergrond (actie 54.5)
+    li.append(nr, a, b);
     ol.append(li);
   }
   // Top 10 tekenen; staat de speler lager, dan komt zijn eigen regel er los onder
