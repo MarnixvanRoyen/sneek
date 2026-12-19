@@ -225,6 +225,9 @@
   .overlay .btn.kamp{margin-top:2px;font-size:15px;padding:7px 14px;background:rgba(15,38,45,.6);color:var(--tekst);border:2px solid #d7e6e8}
   .overlay .btn.kamp[aria-pressed="true"]{background:var(--geel);color:#1b2a1f;border-color:var(--geel)}
   .overlay.dood .kampkeuze{display:none}
+  .kampkeuze.kies p{color:var(--geel);font-size:16px}
+  .kampkeuze.kies{animation:kampSchud .45s}
+  @keyframes kampSchud{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 </style>
 <!-- Bezoekersteller (GoatCounter): zonder cookies, geen persoonsgegevens. Dashboard: https://marremanrojas.goatcounter.com -->
 <script data-goatcounter="https://marremanrojas.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -271,7 +274,7 @@
     <button class="btn deel" id="deelBtn" type="button" hidden>Deel je scoâh in je story</button>
     <div class="kampkeuze" id="kampKeuze" hidden><p>Voâh welk kamp rauz jè?</p><div class="rij"><button class="btn kamp" type="button" data-kamp="schev" aria-pressed="false">Scheveninge</button><button class="btn kamp" type="button" data-kamp="duin" aria-pressed="false">Duindorp</button></div></div>
     <button class="btn" id="startBtn">Beginne, joh!</button>
-    <p class="maker" id="makerStart">Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a><span class="volg"><br>Volg me voâh mooie Haagse plaatjes!<br><a class="en" lang="en" href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">Follow for Hague photos</a></span><span class="versie" id="versie"><br>versie 2026-12-19a</span></p>
+    <p class="maker" id="makerStart">Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a><span class="volg"><br>Volg me voâh mooie Haagse plaatjes!<br><a class="en" lang="en" href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">Follow for Hague photos</a></span><span class="versie" id="versie"><br>versie 2026-12-19b</span></p>
   </div>
 </div>
 
@@ -1001,6 +1004,7 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
   // Telt een gebeurtenis in GoatCounter (bv. een gestart potje). Werkt het niet (adblocker), dan gebeurt er gewoon niks.
   function tel(pad, titel) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: pad, title: titel, event: true}); } catch (e) {} }
   function begin() {
+    if (KERST && kamp === 'geen') { vraagKamp(); return; }   // Kerst Editie: eâhst een kamp kieze (chat 54.1)
     tel('potje-gestart', 'Potje gestart');
     potje = null; potjeNr++; if (LB) vraagKaartje(potjeNr);
     deelBtn.hidden = true; $('menuKaart').hidden = true; ov.classList.remove('dood'); $('makerStart').hidden = true;
@@ -1537,6 +1541,12 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
     });
     g.globalAlpha = 1; g.restore();
   }
+  // Nog geen kamp gekoze: de kampkeuze schudt en wordt geel, en komt in beeld
+  function vraagKamp() {
+    const kk = $('kampKeuze'); kk.classList.remove('kies'); void kk.offsetWidth; kk.classList.add('kies');
+    kk.querySelector('p').textContent = 'Kies eâhst je kamp, âhwe!';
+    kk.scrollIntoView({block:'center', behavior:'smooth'});
+  }
   function kerstTeken(t) { vuurwerkStap(t); tekenStapel(t); }
   if (KERST) {
     VW.cv.hidden = false; stapelCv.hidden = false;
@@ -1545,7 +1555,7 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
     $('ovTekst').textContent = "Help de brandstapel bouwe! Rauz pallets voâh je kamp en kerstbome voâh punte. Kèk uit voâh de rand, je ège staart en de Haagse Regah!";
     document.querySelector('#menuKaart h3').textContent = "Rauze, âhwe!";
     const knoppe = [...document.querySelectorAll('.btn.kamp')];
-    const zetKamp = k => { kamp = k; try { localStorage.setItem('snek-kamp', k); } catch (e) {} knoppe.forEach(b => b.setAttribute('aria-pressed', b.dataset.kamp === k)); };
+    const zetKamp = k => { kamp = k; $('kampKeuze').classList.remove('kies'); $('kampKeuze').querySelector('p').textContent = 'Voâh welk kamp rauz jè?'; try { localStorage.setItem('snek-kamp', k); } catch (e) {} knoppe.forEach(b => b.setAttribute('aria-pressed', b.dataset.kamp === k)); };
     knoppe.forEach(b => b.addEventListener('click', e => { e.stopPropagation(); Geluid.init(); zetKamp(b.dataset.kamp); }));
     if (kamp !== 'geen') zetKamp(kamp);
   }
