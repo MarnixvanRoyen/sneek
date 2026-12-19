@@ -275,7 +275,7 @@
     <button class="btn deel" id="deelBtn" type="button" hidden>Deel je scoâh in je story</button>
     <div class="kampkeuze" id="kampKeuze" hidden><p>Voâh welk kamp rauz jè?</p><div class="rij"><button class="btn kamp" type="button" data-kamp="schev" aria-pressed="false">Scheveninge</button><button class="btn kamp" type="button" data-kamp="duin" aria-pressed="false">Duindorp</button></div></div>
     <button class="btn" id="startBtn">Beginne, joh!</button>
-    <p class="maker" id="makerStart">Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a><span class="volg"><br>Volg me voâh mooie Haagse plaatjes!<br><a class="en" lang="en" href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">Follow for Hague photos</a></span><span class="versie" id="versie"><br>versie 2026-12-19c</span></p>
+    <p class="maker" id="makerStart">Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a><span class="volg"><br>Volg me voâh mooie Haagse plaatjes!<br><a class="en" lang="en" href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">Follow for Hague photos</a></span><span class="versie" id="versie"><br>versie 2026-12-19d</span></p>
   </div>
 </div>
 
@@ -458,18 +458,17 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
   const GROEI_ELKE = 2;
   // Seizoen van de scorelèst (kolom seizoen in Supabase). Seizoen 1 = tot 16 okt 2026, bewaard in tabel scores_seizoen1
   // Seizoen 3 begint vanzelf op SEIZOEN_3_VANAF (chat 54.1, tegelijk met de Kerst Editie). sneek_seizoen() in Supabase moet op hetzelfde moment 3 worden.
-  const SEIZOEN_3_VANAF = Date.parse('2026-12-26T00:00:00+01:00');
+  const SEIZOEN_3_VANAF = Date.parse('2026-12-19T14:00:00+01:00');   // op verzoek Marnix vervroegd (19-12), tegelijk met de Kerst Editie
   const SEIZOEN = Date.now() >= SEIZOEN_3_VANAF ? 3 : 2;
   // Seizoen 3 is weâh moeilijkâh: de bal komt minder vaak (was .006) en bovenaan de tempo-tabel komen twee snellere stappe
   const BAL_KANS = SEIZOEN >= 3 ? .004 : .006;
   // ====== Kerst Editie: rauze voâh de brandstapel (chat 54.1) ======
-  // Vanzelf aan van KERST_VAN t/m KERST_TOT (maand-dag, ook ovâh oud en nieuw heen). Buiten die tijd kèke: ?kerst=1, uitzette: ?kerst=0
-  const KERST_VAN = '12-26', KERST_TOT = '01-06';
+  // Vanzelf aan van KERST_VAN t/m 6 jan (tot KERST_TOT). Buiten die tijd kèke: ?kerst=1, uitzette: ?kerst=0
+  const KERST_VAN = SEIZOEN_3_VANAF, KERST_TOT = Date.parse('2027-01-07T00:00:00+01:00');
   const KERST = (() => {
     const q = new URLSearchParams(location.search).get('kerst');
     if (q === '1') return true; if (q === '0') return false;
-    const d = new Date(), md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    return KERST_VAN <= KERST_TOT ? (md >= KERST_VAN && md <= KERST_TOT) : (md >= KERST_VAN || md <= KERST_TOT);
+    return Date.now() >= KERST_VAN && Date.now() < KERST_TOT;
   })();
   // Hapjes in de Kerst Editie (samen 100): pallets bouwe je brandstapel, kerstbome geve punte, champagne = dubbele punte
   const KANSEN_KERST = {pallet:48, boom:36, champagne:16};
