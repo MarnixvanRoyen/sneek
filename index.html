@@ -152,7 +152,10 @@
   .kampstand .k small{font-weight:700;font-size:11px;color:var(--zacht)}
   .kampstand .k.voor b{color:var(--geel)}
   .kampstand .vs{color:var(--zacht);font-size:12px}
-  .kampstand .wie{grid-column:1/-1;text-align:center;font-size:13px;color:var(--geel)}
+  .kampstand .wie{grid-column:1/-1;text-align:center;font-size:13px;color:var(--geel);margin:0}
+  .kampstand{display:block}
+  .kampstand .duel{display:block;width:100%;height:200px}
+  .kampstand .aftel{margin:4px 0 2px;text-align:center;font-family:"Titan One",sans-serif;font-weight:400;font-size:15px;color:var(--tekst)}
   .kv{display:inline-block;width:20px;height:14px;border-radius:3px;font:900 10px/14px Nunito,sans-serif;text-align:center;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
   .kv.schev{background:#1f4fa3}
   i.kv{font-style:normal;vertical-align:-2px;margin-right:3px}
@@ -289,7 +292,7 @@
     <button class="btn deel" id="deelBtn" type="button" hidden>Deel je scoâh in je story</button>
     <div class="kampkeuze" id="kampKeuze" hidden><p>Voâh welk kamp rauz jè?</p><div class="rij"><button class="btn kamp" type="button" data-kamp="schev" aria-pressed="false">Scheveninge</button><button class="btn kamp" type="button" data-kamp="duin" aria-pressed="false">Duindorp</button></div></div>
     <button class="btn" id="startBtn">Beginne, joh!</button>
-    <p class="maker" id="makerStart">Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a><span class="volg"><br>Volg me voâh mooie Haagse plaatjes!<br><a class="en" lang="en" href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">Follow for Hague photos</a></span><span class="versie" id="versie"><br>versie 2026-12-19h</span></p>
+    <p class="maker" id="makerStart">Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a><span class="volg"><br>Volg me voâh mooie Haagse plaatjes!<br><a class="en" lang="en" href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">Follow for Hague photos</a></span><span class="versie" id="versie"><br>versie 2026-12-19i</span></p>
   </div>
 </div>
 
@@ -480,6 +483,10 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
   // ====== Kerst Editie: rauze voâh de brandstapel (chat 54.1) ======
   // Vanzelf aan van KERST_VAN t/m 6 jan (tot KERST_TOT). Buiten die tijd kèke: ?kerst=1, uitzette: ?kerst=0
   const KERST_VAN = SEIZOEN_3_VANAF, KERST_TOT = Date.parse('2027-01-07T00:00:00+01:00');
+  // Oudjaâh-strijd (actie 54.6): om 00:00 op 1-1 gaan de stapels van de kampe in de fik en is de winnaar bekend.
+  // Testen: ?aftel=90 = over 90 seconde is het "Oudjaâh". De stand ligt vanaf dat moment vast in Supabase (SQL 120).
+  const OUDJAAR = (() => { const a = +new URLSearchParams(location.search).get('aftel'); return a > 0 ? Date.now() + a * 1000 : Date.parse('2027-01-01T00:00:00+01:00'); })();
+  const naOudjaar = () => Date.now() >= OUDJAAR;
   const KERST = (() => {
     const q = new URLSearchParams(location.search).get('kerst');
     if (q === '1') return true; if (q === '0') return false;
@@ -863,17 +870,79 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
   }
   // Top 10 tekenen; staat de speler lager, dan komt zijn eigen regel er los onder
   // Stand van de kampe: de beste scoâhs van alle spelâhs per kamp opgeteld (keuze Marnix, chat 54.1)
+  // Oudjaâh-strijd (actie 54.6): twee brandstapels, hoe meer punte hoe hogâh. Aftellen tot 00:00, dan in de fik + de winnaar.
+  let duel = null;   // {st, cv, klok, wie, brandVan, opgehaald}
   function tekenStand(lijst) {
     const el = $('kampStand'), st = lijst.stand;
-    if (!KERST || !st || !(st.schev.spelers + st.duin.spelers)) { el.hidden = true; return; }
-    const s = st.schev, d = st.duin, nf = n => n.toLocaleString('nl-NL');
-    const spl = n => n === 1 ? '1 spelâh' : nf(n) + ' spelâhs';
-    const wie = s.punte === d.punte ? 'Gelijk! Rauze maâh!' : `${s.punte > d.punte ? 'Scheveninge' : 'Duindorp'} staat voâh met ${nf(Math.abs(s.punte - d.punte))}!`;
-    el.innerHTML = `<span class="k${s.punte > d.punte ? ' voor' : ''}"><span><i class="kv schev">S</i> Scheveninge</span><b>${nf(s.punte)}</b><small>${spl(s.spelers)}</small></span>`
-      + `<span class="vs">vs</span>`
-      + `<span class="k${d.punte > s.punte ? ' voor' : ''}"><span><i class="kv duin">D</i> Duindorp</span><b>${nf(d.punte)}</b><small>${spl(d.spelers)}</small></span>`
-      + `<span class="wie">${wie}</span>`;
+    if (!KERST || !st || !(st.schev.spelers + st.duin.spelers)) { el.hidden = true; duel = null; return; }
+    el.innerHTML = '<canvas class="duel" id="duelCv" aria-hidden="true"></canvas><p class="aftel" id="aftelKlok"></p><p class="wie" id="duelWie"></p>';
     el.hidden = false;
+    duel = {st, cv:$('duelCv'), klok:$('aftelKlok'), wie:$('duelWie'), brandVan: naOudjaar() ? -1e9 : null, opgehaald: naOudjaar(), tekst:''};
+    duelTekst();
+  }
+  function winnaar(st) { return st.schev.punte === st.duin.punte ? null : st.schev.punte > st.duin.punte ? 'schev' : 'duin'; }
+  function duelTekst() {
+    const st = duel.st, nf = n => n.toLocaleString('nl-NL'), w = winnaar(st);
+    if (naOudjaar()) {
+      duel.klok.textContent = 'Gelukkig Nieuwjaâh, âhwe!';
+      duel.wie.textContent = w ? `${KAMPE[w].naam} wint Oudjaâh 2026! (${nf(st[w].punte)} tegen ${nf(st[w === 'schev' ? 'duin' : 'schev'].punte)})` : 'Gelijkspel! Allebei de baas van het strand.';
+      return;
+    }
+    const ms = OUDJAAR - Date.now(), s = Math.ceil(ms / 1000), dg = Math.floor(s / 86400), u = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+    const mv = (n, een, meer) => n + ' ' + (n === 1 ? een : meer);
+    duel.klok.textContent = s <= 60 ? `Nog ${s}… ` + (s <= 10 ? '🔥' : 'Aftelle tot Oudjaâh!')
+      : dg ? `Nog ${mv(dg, 'dag', 'dage')}, ${mv(u, 'uur', 'uur')} en ${mv(m, 'minuut', 'minute')} tot Oudjaâh!`
+      : `Nog ${u ? mv(u, 'uur', 'uur') + ', ' : ''}${mv(m, 'minuut', 'minute')} en ${mv(sec, 'seconde', 'seconde')} tot Oudjaâh!`;
+    duel.wie.textContent = w ? `${KAMPE[w].naam} staat voâh met ${nf(Math.abs(st.schev.punte - st.duin.punte))}! Om 00:00 gaat-ie de fik in.` : 'Gelijk! Rauze maâh!';
+  }
+  function tekenDuel(t) {
+    if (!duel || $('kampStand').hidden || $('ovLijst').hidden) return;
+    const cv = duel.cv, r = cv.getBoundingClientRect(); if (!r.width) return;
+    // Oudjaâh! Stapels in de fik, en de vastgezette uitslag ophale
+    if (naOudjaar() && duel.brandVan == null) { duel.brandVan = performance.now(); Geluid.vuur && Geluid.vuur(); VW.salvo = 12; }
+    if (naOudjaar() && !duel.opgehaald && performance.now() - (duel.brandVan || 0) > 4000) { duel.opgehaald = true; haalStand().then(st => { if (st && duel) { duel.st = st; duelTekst(); } }); }
+    if (duel.tik !== Math.floor(Date.now() / 1000)) { duel.tik = Math.floor(Date.now() / 1000); duelTekst(); }
+    const d = Math.min(devicePixelRatio || 1, 3), w = Math.round(r.width), h = Math.round(r.height);
+    if (cv.width !== w * d || cv.height !== h * d) { cv.width = w * d; cv.height = h * d; }
+    const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+    const st = duel.st, hoogste = Math.max(st.schev.punte, st.duin.punte, 1), win = winnaar(st), MAXL = 16;
+    const brand = duel.brandVan == null ? -1 : Math.min(1, (performance.now() - duel.brandVan) / 6000);   // -1 = nog nie, 0 → 1 = vlamme, 1 = gloeiende hoop
+    const voet = h - 42, lh = (voet - h * .22) / MAXL, nf = n => n.toLocaleString('nl-NL');
+    [['schev', w * .27], ['duin', w * .73]].forEach(([k, mx]) => {
+      const pt = st[k].punte, lagen = pt ? Math.max(1, Math.round(MAXL * pt / hoogste)) : 0, breed = Math.min(w * .36, 150);
+      g.fillStyle = 'rgba(205,178,122,.9)'; g.beginPath(); g.ellipse(mx, voet + 4, breed * .62, 9, 0, Math.PI, 0); g.fill();   // strandje
+      const zak = brand > 0 ? brand * .85 : 0, n = Math.round(lagen * (1 - zak));
+      let top = voet;
+      for (let i = 0; i < n; i++) {
+        const f = 1 - .7 * (i / MAXL), bw = breed * f, y = voet - (i + 1) * lh;
+        g.fillStyle = brand >= 0 ? (i % 2 ? '#5a3418' : '#7a4a22') : (i % 2 ? '#b98a50' : '#d1a465'); g.fillRect(mx - bw / 2, y, bw, lh * .9);
+        if (lh > 4) { g.fillStyle = 'rgba(90,60,30,.5)'; for (let q = 1; q < 5; q++) g.fillRect(mx - bw / 2 + bw * q / 5, y, Math.max(.8, lh * .12), lh * .9); }
+        top = y;
+      }
+      if (brand >= 0) {   // vuur: eerst hoog, daarna een gloeiende hoop die blijft smeule
+        const kracht = brand < 1 ? Math.sin(Math.min(1, brand * 4) * Math.PI / 2) * (1 - brand * .6) : .35, fh = (lagen * lh + 30) * kracht * 1.3;
+        g.save(); g.globalCompositeOperation = 'lighter';
+        const gl = g.createRadialGradient(mx, voet - fh * .4, 0, mx, voet - fh * .4, breed);
+        gl.addColorStop(0, `rgba(255,140,40,${.5 * kracht})`); gl.addColorStop(1, 'rgba(255,80,20,0)'); g.fillStyle = gl; g.fillRect(mx - breed, 0, breed * 2, h);
+        for (let i = 0; i < 9; i++) {
+          const fx = mx + (i - 4) * breed * .09, hoog = fh * (.45 + .55 * Math.abs(Math.sin(t / 110 + i * 1.9 + mx))) * (1 - Math.abs(i - 4) * .1), bw2 = breed * .12;
+          const gr = g.createLinearGradient(0, voet, 0, voet - hoog);
+          gr.addColorStop(0, 'rgba(255,240,150,.95)'); gr.addColorStop(.35, 'rgba(255,170,40,.85)'); gr.addColorStop(1, 'rgba(220,50,20,0)');
+          g.fillStyle = gr; g.beginPath(); g.moveTo(fx - bw2, voet); g.quadraticCurveTo(fx - bw2 * .6, voet - hoog * .55, fx + Math.sin(t / 150 + i) * bw2 * .5, voet - hoog);
+          g.quadraticCurveTo(fx + bw2 * .6, voet - hoog * .55, fx + bw2, voet); g.fill();
+        }
+        g.restore();
+      } else {   // vlag van het kamp bovenop
+        const paal = 18, vt = top - paal, vw = 26, vh = 17;
+        g.strokeStyle = '#3b2a1a'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(mx, top); g.lineTo(mx, vt - 2); g.stroke();
+        tekenVlag(g, mx, vt, vw, vh, Math.sin(t / 220 + mx) * 1.5, k);
+      }
+      // naam + punte onderaan
+      g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      g.font = '800 13px Nunito,sans-serif'; g.fillStyle = '#d7e6e8'; g.fillText(`${KAMPE[k].naam} · ${st[k].spelers === 1 ? '1 spelâh' : st[k].spelers + ' spelâhs'}`, mx, h - 3);
+      g.font = '400 18px "Titan One",sans-serif'; g.fillStyle = k === win ? '#f5c518' : '#ffffff'; g.fillText(nf(pt), mx, h - 19);
+      if (brand >= 1 && k === win) { g.font = '400 22px "Titan One",sans-serif'; g.fillStyle = '#f5c518'; g.fillText('👑', mx, voet - 40); }
+    });
   }
   function tekenLijst(ol, lijst, max = 10) {
     tekenStand(lijst);
@@ -1049,7 +1118,7 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
   // Telt een gebeurtenis in GoatCounter (bv. een gestart potje). Werkt het niet (adblocker), dan gebeurt er gewoon niks.
   function tel(pad, titel) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: pad, title: titel, event: true}); } catch (e) {} }
   function begin() {
-    if (KERST && kamp === 'geen') { vraagKamp(); return; }   // Kerst Editie: eâhst een kamp kieze (chat 54.1)
+    if (KERST && kamp === 'geen' && !naOudjaar()) { vraagKamp(); return; }   // Kerst Editie: eâhst een kamp kieze (chat 54.1)
     tel('potje-gestart', 'Potje gestart');
     potje = null; potjeNr++; if (LB) vraagKaartje(potjeNr);
     deelBtn.hidden = true; $('menuKaart').hidden = true; ov.classList.remove('dood'); $('makerStart').hidden = true;
@@ -1526,15 +1595,15 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
     tekenVlag(g, mx, vt, vw, vh, wap);
     if (state !== 'start') { g.font = `400 ${Math.max(10, h * .16)}px "Titan One",sans-serif`; g.fillStyle = '#f5c518'; g.textAlign = 'left'; g.fillText(`${stapel}/${stapelDoel}`, mx + vw + 4, vt + vh); }
   }
-  function tekenVlag(g, x, y, vw, vh, wap) {
+  function tekenVlag(g, x, y, vw, vh, wap, k = kamp) {
     g.save(); g.translate(x, y); g.transform(1, wap * .03, 0, 1, 0, 0);
-    if (kamp === 'schev') {
+    if (k === 'schev') {
       g.fillStyle = '#2b4a8f'; g.fillRect(0, 0, vw, vh);
       for (let i = 0; i < 3; i++) { const fy = vh * (.2 + i * .3);
         g.fillStyle = '#fff'; g.beginPath(); g.ellipse(vw * .55, fy, vw * .26, vh * .08, 0, 0, 7); g.fill();
         g.beginPath(); g.moveTo(vw * .8, fy); g.lineTo(vw * .92, fy - vh * .08); g.lineTo(vw * .92, fy + vh * .08); g.fill();   // staart
         g.fillStyle = '#f5c518'; g.fillRect(vw * .16, fy - vh * .07, vw * .1, vh * .1); }                                     // kroontje
-    } else if (kamp === 'duin') {
+    } else if (k === 'duin') {
       g.fillStyle = '#111'; g.fillRect(0, 0, vw, vh);
       g.fillStyle = '#fff'; g.font = `400 ${vh * .8}px "Titan One",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('D', vw / 2, vh * .55);
     } else {
@@ -1665,10 +1734,10 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
     vallendeSneeuw(g, w, h, 18, t, 1);
     slinger(g, w, 1, 4, Math.max(4, Math.round(w / 90)), t + 777);
   }
-  function kerstTeken(t) { vuurwerkStap(t); tekenKerstDecor(t); tekenStapel(t); }
+  function kerstTeken(t) { vuurwerkStap(t); tekenKerstDecor(t); tekenStapel(t); tekenDuel(t); }
   if (KERST) {
     VW.cv.hidden = false; stapelCv.hidden = false; kerstBovenCv.hidden = false; kerstOnderCv.hidden = false;
-    $('kampKeuze').hidden = false;
+    $('kampKeuze').hidden = naOudjaar();   // na Oudjaâh hoef je geen kamp meer te kieze (actie 54.6)
     $('ovTitel').textContent = 'Rauze maâh, âhwe!';
     $('ovTekst').textContent = "Help de brandstapel bouwe! Rauz pallets voâh je kamp en kerstbome voâh punte. Kèk uit voâh de rand, je ège staart en de Haagse Regah!";
     document.querySelector('#menuKaart h3').textContent = "Rauze, âhwe!";
