@@ -145,6 +145,20 @@
   /* Hele lèst op het startscherm: scrollt binnen het vak, knoppen blijven in beeld */
   .ovlijst ol.alles{max-height:min(52vh,420px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
   .ovlijst .plek{font-weight:900;color:var(--tekst);max-width:none}
+  /* Kerst Editie (chat 54.1): stand van de kampe + vlaggetje achter je naam */
+  .kampstand{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:0;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.22);font-weight:800;font-size:14px}
+  .kampstand .k{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15;text-align:center}
+  .kampstand .k b{font-family:"Titan One",sans-serif;font-weight:400;font-size:20px;color:var(--tekst)}
+  .kampstand .k small{font-weight:700;font-size:11px;color:var(--zacht)}
+  .kampstand .k.voor b{color:var(--geel)}
+  .kampstand .vs{color:var(--zacht);font-size:12px}
+  .kampstand .wie{grid-column:1/-1;text-align:center;font-size:13px;color:var(--geel)}
+  .lijst li.metkamp{grid-template-columns:2em auto 1fr auto}
+  .kv{display:inline-block;width:20px;height:14px;border-radius:3px;font:900 10px/14px Nunito,sans-serif;text-align:center;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+  .kv.schev{background:#1f4fa3}
+  i.kv{font-style:normal;vertical-align:-2px;margin-right:3px}
+  .kv.duin{background:#111}
+  .kv.geen{background:transparent;box-shadow:none}
   .lijst li.puntjes{display:block;text-align:center;color:var(--zacht);background:none;padding:0}
   /* Deelknop na game over */
   .btn.deel{background:var(--groen);color:#fff;border-bottom-color:var(--groen-d)}
@@ -263,19 +277,20 @@
       <div class="rij"><button class="btn" type="submit" id="opslaanBtn">Opslaan</button><button class="btn stil" type="button" id="overslaanBtn">Laat maâh zitte</button></div>
       <p class="overslaan">Geen Insta invullen? Dan komt je scoâh niet op de lèst.</p>
       <p class="melding" id="melding"></p>
-      <details class="privacy"><summary>Wat doe ik met je gegeves?</summary><p>Ik bewaar alleen je Insta-naam en je scoâh (die staan openbaar op de lèst en blève bewaard in de Hall of Fame van oude seizoene) en een onherkenbâh gemaakte code van je internetadres. Die code is alleen tegen valsspele en spamme en gaat na uiterlijk 30 dage weg. Bezoeke telle we zonder cookies (GoatCounter). Wil je d'r af? Stuur een DM naar <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a>, dan haal ik je weg. Alles over privacy: <a href="https://www.marremanrojas.com/contact.html#privacy" target="_blank" rel="noopener">marremanrojas.com</a>.</p></details>
+      <details class="privacy"><summary>Wat doe ik met je gegeves?</summary><p>Ik bewaar alleen je Insta-naam, je scoâh en je kamp (die staan openbaar op de lèst en blève bewaard in de Hall of Fame van oude seizoene) en een onherkenbâh gemaakte code van je internetadres. Die code is alleen tegen valsspele en spamme en gaat na uiterlijk 30 dage weg. Bezoeke telle we zonder cookies (GoatCounter). Wil je d'r af? Stuur een DM naar <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a>, dan haal ik je weg. Alles over privacy: <a href="https://www.marremanrojas.com/contact.html#privacy" target="_blank" rel="noopener">marremanrojas.com</a>.</p></details>
     </form>
     <p class="tip" id="stuurTip"><span class="alleen-touch">Sture doe je doâh te vege. Effe tikke = pâhze.</span><span class="alleen-desk">Sture doe je met de pèltjes of WASD.</span></p>
     <section class="lijst ovlijst" id="ovLijst" hidden>
       <h2>Haagse Toppâhs <small id="seizoenNr">seizoen 2</small></h2>
       <p class="plek" id="plek"></p>
+      <div class="kampstand" id="kampStand" hidden></div>
       <ol id="ovOl"></ol>
     </section>
     <button class="btn stil" id="lijstBtn" type="button" hidden>Haagse Toppâhs bekèke</button>
     <button class="btn deel" id="deelBtn" type="button" hidden>Deel je scoâh in je story</button>
     <div class="kampkeuze" id="kampKeuze" hidden><p>Voâh welk kamp rauz jè?</p><div class="rij"><button class="btn kamp" type="button" data-kamp="schev" aria-pressed="false">Scheveninge</button><button class="btn kamp" type="button" data-kamp="duin" aria-pressed="false">Duindorp</button></div></div>
     <button class="btn" id="startBtn">Beginne, joh!</button>
-    <p class="maker" id="makerStart">Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a><span class="volg"><br>Volg me voâh mooie Haagse plaatjes!<br><a class="en" lang="en" href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">Follow for Hague photos</a></span><span class="versie" id="versie"><br>versie 2026-12-19e</span></p>
+    <p class="maker" id="makerStart">Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a><span class="volg"><br>Volg me voâh mooie Haagse plaatjes!<br><a class="en" lang="en" href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">Follow for Hague photos</a></span><span class="versie" id="versie"><br>versie 2026-12-19f</span></p>
   </div>
 </div>
 
@@ -821,7 +836,9 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
 
   // Haalt alle scores op en houdt per Insta-naam alleen de beste over (hoog naar laag)
   async function haalLijst() {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/scores?select=insta,score&seizoen=eq.${SEIZOEN}&order=score.desc,created_at.asc&limit=1000`, {headers:{apikey:SUPABASE_KEY}});
+    const url = velden => `${SUPABASE_URL}/rest/v1/scores?select=${velden}&seizoen=eq.${SEIZOEN}&order=score.desc,created_at.asc&limit=1000`;
+    let r = await fetch(url(KERST ? 'insta,score,kamp' : 'insta,score'), {headers:{apikey:SUPABASE_KEY}});
+    if (!r.ok && KERST) r = await fetch(url('insta,score'), {headers:{apikey:SUPABASE_KEY}});   // kolom kamp nog nie in Supabase (SQL 117): gewoon zonder
     if (!r.ok) throw new Error(r.status);
     const rijen = await r.json(), gezien = new Set(), lijst = [];
     for (const x of rijen) { if (gezien.has(x.insta)) continue; gezien.add(x.insta); lijst.push(x); }
@@ -832,10 +849,34 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
     const nr = document.createElement('span'); nr.className = 'nr'; nr.textContent = plek;
     const a = document.createElement('a'); a.href = 'https://www.instagram.com/' + encodeURIComponent(x.insta) + '/'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '@' + x.insta;
     const b = document.createElement('b'); b.textContent = x.score;
-    li.append(nr, a, b); ol.append(li);
+    if (KERST) {   // vlaggetje van het kamp (chat 54.1)
+      const k = KAMPE[x.kamp] && x.kamp !== 'geen' ? x.kamp : 'geen', v = document.createElement('span');
+      v.className = 'kv ' + k; v.textContent = k === 'schev' ? 'S' : k === 'duin' ? 'D' : ''; if (k !== 'geen') v.title = KAMPE[k].naam;
+      li.classList.add('metkamp'); li.append(nr, v, a, b);
+    } else li.append(nr, a, b);
+    ol.append(li);
   }
   // Top 10 tekenen; staat de speler lager, dan komt zijn eigen regel er los onder
+  // Stand van de kampe: de beste scoâhs van alle spelâhs per kamp opgeteld (keuze Marnix, chat 54.1)
+  function kampStand(lijst) {
+    const st = {schev:{punte:0, spelers:0}, duin:{punte:0, spelers:0}};
+    for (const x of lijst) if (st[x.kamp]) { st[x.kamp].punte += +x.score || 0; st[x.kamp].spelers++; }
+    return st;
+  }
+  function tekenStand(lijst) {
+    const el = $('kampStand'), st = kampStand(lijst);
+    if (!KERST || !lijst.some(x => x.kamp)) { el.hidden = true; return; }
+    const s = st.schev, d = st.duin, nf = n => n.toLocaleString('nl-NL');
+    const spl = n => n === 1 ? '1 spelâh' : nf(n) + ' spelâhs';
+    const wie = s.punte === d.punte ? 'Gelijk! Rauze maâh!' : `${s.punte > d.punte ? 'Scheveninge' : 'Duindorp'} staat voâh met ${nf(Math.abs(s.punte - d.punte))}!`;
+    el.innerHTML = `<span class="k${s.punte > d.punte ? ' voor' : ''}"><span><i class="kv schev">S</i> Scheveninge</span><b>${nf(s.punte)}</b><small>${spl(s.spelers)}</small></span>`
+      + `<span class="vs">vs</span>`
+      + `<span class="k${d.punte > s.punte ? ' voor' : ''}"><span><i class="kv duin">D</i> Duindorp</span><b>${nf(d.punte)}</b><small>${spl(d.spelers)}</small></span>`
+      + `<span class="wie">${wie}</span>`;
+    el.hidden = false;
+  }
   function tekenLijst(ol, lijst, max = 10) {
+    tekenStand(lijst);
     ol.textContent = '';
     lijst.slice(0, max).forEach((x, i) => rij(ol, i + 1, x, x.insta === mijnNaam));
     const mijn = lijst.findIndex(x => x.insta === mijnNaam);
@@ -984,7 +1025,10 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
     $('opslaanBtn').disabled = true; meld.textContent = 'Effe opslaan…';
     try {
       // Via de 'poortwachter' in Supabase: 1 regel per speler, alleen je beste score telt
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/bewaar_score_potje`, {method:'POST', headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'}, body:JSON.stringify({p_potje:potje, p_insta:naam, p_score:score})});
+      const bewaar = metKamp => fetch(`${SUPABASE_URL}/rest/v1/rpc/bewaar_score_potje`, {method:'POST', headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'}, body:JSON.stringify(metKamp ? {p_potje:potje, p_insta:naam, p_score:score, p_kamp:kamp} : {p_potje:potje, p_insta:naam, p_score:score})});
+      const metKamp = KERST && kamp !== 'geen';   // kamp gaat mee met je scoâh (chat 54.1, SQL 117)
+      let r = await bewaar(metKamp);
+      if (!r.ok && metKamp && r.status === 404) r = await bewaar(false);   // Supabase kent p_kamp nog nie: dan zonder kamp opslaan
       if (!r.ok) {
         const t = await r.text();
         if (t.includes('effe wachten') || t.includes('te druk')) { meld.textContent = 'Effe wachte, âhwe! Probeâh het zo nog een keâh.'; $('opslaanBtn').disabled = false; return; }
