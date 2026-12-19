@@ -292,7 +292,7 @@
     <button class="btn deel" id="deelBtn" type="button" hidden>Deel je scoâh in je story</button>
     <div class="kampkeuze" id="kampKeuze" hidden><p>Voâh welk kamp rauz jè?</p><div class="rij"><button class="btn kamp" type="button" data-kamp="schev" aria-pressed="false">Scheveninge</button><button class="btn kamp" type="button" data-kamp="duin" aria-pressed="false">Duindorp</button></div></div>
     <button class="btn" id="startBtn">Beginne, joh!</button>
-    <p class="maker" id="makerStart">Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a><span class="volg"><br>Volg me voâh mooie Haagse plaatjes!<br><a class="en" lang="en" href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">Follow for Hague photos</a></span><span class="versie" id="versie"><br>versie 2026-12-19i</span></p>
+    <p class="maker" id="makerStart">Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a><span class="volg"><br>Volg me voâh mooie Haagse plaatjes!<br><a class="en" lang="en" href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">Follow for Hague photos</a></span><span class="versie" id="versie"><br>versie 2026-12-19j</span></p>
   </div>
 </div>
 
@@ -855,8 +855,9 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
     try {
       const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/sneek_kamp_stand`, {method:'POST', headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'}, body:'{}'});
       if (!r.ok) return null;
-      const st = {schev:{punte:0, spelers:0}, duin:{punte:0, spelers:0}};
-      for (const x of await r.json()) if (st[x.kamp]) { st[x.kamp].punte = +x.punten || 0; st[x.kamp].spelers = +x.spelers || 0; }
+      const st = {schev:{punte:0}, duin:{punte:0}, verborge:false, iemand:false};
+      // Actie 54.6: zolang een kamp minder dan 3 spelâhs heeft, geeft Supabase geen punte (anders kun je raden wie voâh wie is)
+      for (const x of await r.json()) if (st[x.kamp]) { st.iemand = true; if (x.punten == null) st.verborge = true; else st[x.kamp].punte = +x.punten || 0; }
       return st;
     } catch (e) { return null; }
   }
@@ -874,7 +875,7 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
   let duel = null;   // {st, cv, klok, wie, brandVan, opgehaald}
   function tekenStand(lijst) {
     const el = $('kampStand'), st = lijst.stand;
-    if (!KERST || !st || !(st.schev.spelers + st.duin.spelers)) { el.hidden = true; duel = null; return; }
+    if (!KERST || !st || !st.iemand) { el.hidden = true; duel = null; return; }
     el.innerHTML = '<canvas class="duel" id="duelCv" aria-hidden="true"></canvas><p class="aftel" id="aftelKlok"></p><p class="wie" id="duelWie"></p>';
     el.hidden = false;
     duel = {st, cv:$('duelCv'), klok:$('aftelKlok'), wie:$('duelWie'), brandVan: naOudjaar() ? -1e9 : null, opgehaald: naOudjaar(), tekst:''};
@@ -882,7 +883,7 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
   }
   function winnaar(st) { return st.schev.punte === st.duin.punte ? null : st.schev.punte > st.duin.punte ? 'schev' : 'duin'; }
   function duelTekst() {
-    const st = duel.st, nf = n => n.toLocaleString('nl-NL'), w = winnaar(st);
+    const st = duel.st, nf = n => n.toLocaleString('nl-NL'), w = st.verborge ? null : winnaar(st);
     if (naOudjaar()) {
       duel.klok.textContent = 'Gelukkig Nieuwjaâh, âhwe!';
       duel.wie.textContent = w ? `${KAMPE[w].naam} wint Oudjaâh 2026! (${nf(st[w].punte)} tegen ${nf(st[w === 'schev' ? 'duin' : 'schev'].punte)})` : 'Gelijkspel! Allebei de baas van het strand.';
@@ -893,7 +894,7 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
     duel.klok.textContent = s <= 60 ? `Nog ${s}… ` + (s <= 10 ? '🔥' : 'Aftelle tot Oudjaâh!')
       : dg ? `Nog ${mv(dg, 'dag', 'dage')}, ${mv(u, 'uur', 'uur')} en ${mv(m, 'minuut', 'minute')} tot Oudjaâh!`
       : `Nog ${u ? mv(u, 'uur', 'uur') + ', ' : ''}${mv(m, 'minuut', 'minute')} en ${mv(sec, 'seconde', 'seconde')} tot Oudjaâh!`;
-    duel.wie.textContent = w ? `${KAMPE[w].naam} staat voâh met ${nf(Math.abs(st.schev.punte - st.duin.punte))}! Om 00:00 gaat-ie de fik in.` : 'Gelijk! Rauze maâh!';
+    duel.wie.textContent = st.verborge ? 'Wie staat voâh? Dat zie je zodra elk kamp 3 spelâhs heeft. Rauze maâh!' : w ? `${KAMPE[w].naam} staat voâh met ${nf(Math.abs(st.schev.punte - st.duin.punte))}! Om 00:00 gaat-ie de fik in.` : 'Gelijk! Rauze maâh!';
   }
   function tekenDuel(t) {
     if (!duel || $('kampStand').hidden || $('ovLijst').hidden) return;
@@ -909,7 +910,7 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
     const brand = duel.brandVan == null ? -1 : Math.min(1, (performance.now() - duel.brandVan) / 6000);   // -1 = nog nie, 0 → 1 = vlamme, 1 = gloeiende hoop
     const voet = h - 42, lh = (voet - h * .22) / MAXL, nf = n => n.toLocaleString('nl-NL');
     [['schev', w * .27], ['duin', w * .73]].forEach(([k, mx]) => {
-      const pt = st[k].punte, lagen = pt ? Math.max(1, Math.round(MAXL * pt / hoogste)) : 0, breed = Math.min(w * .36, 150);
+      const pt = st.verborge ? 0 : st[k].punte, lagen = pt ? Math.max(1, Math.round(MAXL * pt / hoogste)) : 0, breed = Math.min(w * .36, 150);
       g.fillStyle = 'rgba(205,178,122,.9)'; g.beginPath(); g.ellipse(mx, voet + 4, breed * .62, 9, 0, Math.PI, 0); g.fill();   // strandje
       const zak = brand > 0 ? brand * .85 : 0, n = Math.round(lagen * (1 - zak));
       let top = voet;
@@ -939,8 +940,8 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
       }
       // naam + punte onderaan
       g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-      g.font = '800 13px Nunito,sans-serif'; g.fillStyle = '#d7e6e8'; g.fillText(`${KAMPE[k].naam} · ${st[k].spelers === 1 ? '1 spelâh' : st[k].spelers + ' spelâhs'}`, mx, h - 3);
-      g.font = '400 18px "Titan One",sans-serif'; g.fillStyle = k === win ? '#f5c518' : '#ffffff'; g.fillText(nf(pt), mx, h - 19);
+      g.font = '800 13px Nunito,sans-serif'; g.fillStyle = '#d7e6e8'; g.fillText(KAMPE[k].naam, mx, h - 3);
+      g.font = '400 18px "Titan One",sans-serif'; g.fillStyle = k === win ? '#f5c518' : '#ffffff'; g.fillText(st.verborge ? '?' : nf(pt), mx, h - 19);
       if (brand >= 1 && k === win) { g.font = '400 22px "Titan One",sans-serif'; g.fillStyle = '#f5c518'; g.fillText('👑', mx, voet - 40); }
     });
   }
