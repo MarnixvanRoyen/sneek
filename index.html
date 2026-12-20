@@ -295,7 +295,7 @@
     <button class="btn deel" id="deelBtn" type="button" hidden>Deel je scoâh in je story</button>
     <div class="kampkeuze" id="kampKeuze" hidden><p>Voâh welk kamp rauz jè?</p><div class="rij"><button class="btn kamp" type="button" data-kamp="schev" aria-pressed="false">Scheveninge</button><button class="btn kamp" type="button" data-kamp="duin" aria-pressed="false">Duindorp</button></div></div>
     <button class="btn" id="startBtn">Beginne, joh!</button>
-    <p class="maker" id="makerStart">Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a><span class="volg"><br>Volg me voâh mooie Haagse plaatjes!<br><a class="en" lang="en" href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">Follow for Hague photos</a></span><span class="versie" id="versie"><br>versie 2026-12-20d</span></p>
+    <p class="maker" id="makerStart">Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a><span class="volg"><br>Volg me voâh mooie Haagse plaatjes!<br><a class="en" lang="en" href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">Follow for Hague photos</a></span><span class="versie" id="versie"><br>versie 2026-12-20e</span></p>
   </div>
 </div>
 
@@ -1375,11 +1375,11 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
       for (let i = 0; i < 24; i++) { const x = R() * W, y = R() * W, f = Math.sin(t / 380 + i * 7.3); if (f < .93) continue;
         const k = (f - .93) / .07 * S * .22; ctx.strokeStyle = `rgba(255,255,255,${(f - .93) / .07})`; ctx.lineWidth = S * .03;
         ctx.beginPath(); ctx.moveTo(x - k, y); ctx.lineTo(x + k, y); ctx.moveTo(x, y - k); ctx.lineTo(x, y + k); ctx.stroke(); }
-    } else if (tijd === 'avond') {
-      const gr = ctx.createLinearGradient(0, 0, W, W); gr.addColorStop(0, 'rgba(255,145,60,.26)'); gr.addColorStop(1, 'rgba(120,50,110,.24)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, W);
+    } else if (tijd === 'avond') {   // incident 244: avond- en nachtkleur lichtâh, zodat je het hele veld goed ziet
+      const gr = ctx.createLinearGradient(0, 0, W, W); gr.addColorStop(0, 'rgba(255,145,60,.10)'); gr.addColorStop(1, 'rgba(120,50,110,.08)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, W);
     } else {
       const [hx, hy] = kopXY(), gr = ctx.createRadialGradient(hx, hy, S * 1.2, hx, hy, S * 7);
-      gr.addColorStop(0, 'rgba(14,32,86,.14)'); gr.addColorStop(1, 'rgba(10,22,66,.62)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, W);
+      gr.addColorStop(0, 'rgba(14,32,86,.04)'); gr.addColorStop(1, 'rgba(10,22,66,.24)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, W);
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       const mg = ctx.createRadialGradient(W * .85, 0, 0, W * .85, 0, W * .7); mg.addColorStop(0, 'rgba(140,170,230,.10)'); mg.addColorStop(1, 'rgba(140,170,230,0)'); ctx.fillStyle = mg; ctx.fillRect(0, 0, W, W);
       const wg = ctx.createRadialGradient(hx, hy, 0, hx, hy, S * 3); wg.addColorStop(0, 'rgba(255,190,110,.16)'); wg.addColorStop(1, 'rgba(255,190,110,0)'); ctx.fillStyle = wg; ctx.fillRect(hx - S * 3, hy - S * 3, S * 6, S * 6);
@@ -1555,7 +1555,7 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
     ctx.restore();
   }
   function tekenSlang(t) {   // nieuw jasje (238): glijdt vloeiend van vakje naar vakje, ronde glimmende buis met schaduw
-    if (state === 'spel') glijP = Math.min(1, (t - lastStep) / stepMs);
+    if (state === 'spel') glijP = Math.min(1, (t - lastStep) / Math.min(stepMs * .4, 80));   // incident 244: kort glijden (max 80 ms), anders loopt de kop een stapje achtâh en voelt sture traag
     const p = vorig ? glijP : 1, L = snake.length - 1;
     const pt = snake.map((nu, i) => { const was = (vorig && vorig[i]) || nu; return {x: (was.x + (nu.x - was.x) * p + .5) * S, y: (was.y + (nu.y - was.y) * p + .5) * S}; });
     const mid = i => ({x: (snake[i].x + .5) * S, y: (snake[i].y + .5) * S});
