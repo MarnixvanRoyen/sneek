@@ -60,7 +60,7 @@
   .uitslag{text-align:center;font-size:18px}
   .uitslag b{font-family:"Titan One",sans-serif;font-weight:400;color:var(--zand);font-size:26px;display:block}
   .laatst{font-size:13px;opacity:.75;margin-top:10px;text-align:center;min-height:17px}
-  .onder{position:fixed;left:0;right:0;bottom:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--zee) 30%);}
+  .onder{z-index:5;position:fixed;left:0;right:0;bottom:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--zee) 30%);}
   .onder .rij{max-width:560px;margin:0 auto}
   .versie{text-align:center;font-size:11px;opacity:.4;margin-top:18px}
   /* Kiesvel (onderblad) */
@@ -106,6 +106,19 @@
   .maker .ooi{width:18px;height:22px;animation:none}
   .maker a{color:var(--zand)}
   @media (prefers-reduced-motion:reduce){.ooi{animation:none}}
+  .tabelbak{overflow-x:auto;margin:0 -10px;padding:0 10px;-webkit-overflow-scrolling:touch}
+  .tabelbak td.vak,.tabelbak tr>th:first-child{position:sticky;left:0;background:var(--zee);z-index:1}
+  .tabelbak tr.sub td.vak{background:#173a44}
+  .tabelbak tr.totaal td:first-child{background:var(--zand)}
+  .veel th.naam,.veel td{min-width:56px}
+  th.naam{white-space:nowrap;max-width:84px;overflow:hidden;text-overflow:ellipsis;word-break:normal}
+  .veel th.naam{font-size:14px}
+  th.open{color:#5d8592;font-weight:600;font-style:italic}
+  td.open{background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(255,255,255,.03) 6px 12px)}
+  .aantal{display:flex;align-items:center;justify-content:center;gap:18px;margin:8px 0 4px}
+  .aantal b{font-family:"Titan One",sans-serif;font-weight:400;font-size:40px;min-width:60px;text-align:center;color:var(--zand)}
+  .aantal button{width:60px;font-size:28px;padding:6px}
+  .stand-spelers{text-align:center;font-size:14px;opacity:.8;margin-top:8px}
 </style>
 </head>
 <body>
@@ -117,13 +130,14 @@
 <canvas id="feest"></canvas>
 <div class="onder" id="onder" hidden>
   <div class="rij">
-    <button class="licht" id="deelKnop">Link delen</button>
+    <button class="licht" id="deelKnop">Delen</button>
+    <button class="licht" id="spelersKnop">Spelers</button>
     <button class="rood" id="stopKnop">Stoppen</button>
   </div>
 </div>
 <div class="scherm" id="scherm"><div class="blad" id="blad"></div></div>
 <div class="maker"><span class="ooi"><svg viewBox="2 12 90 114" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M44 122 L58 122 M51 122 L51 74 C41 74 35 66 39 58 C45 47 64 48 86 62 C70 67 54 65 47 55 C40 45 34 36 36 26 C38 17 47 18 47 24 C47 29 40 29 38 24" stroke="currentColor" stroke-width="5"/><path d="M66 54 C74 56 80 59 86 62" stroke="#2f8f46" stroke-width="6"/><path d="M38 24 L6 32" stroke="#f5c518" stroke-width="5.5"/><circle cx="42.6" cy="22.4" r="2.2" fill="currentColor"/></svg></span>Een spelletje van <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a></div>
-<div class="versie" id="versie">versie 2026-12-21d · actie 253</div>
+<div class="versie" id="versie">versie 2026-12-21e · actie 253</div>
 
 <script>
 "use strict";
@@ -178,7 +192,8 @@ function maakSupabase(){
   };
   return {
     laad: () => rpc('yahtzee_laad'),
-    meedoen: naam => rpc('yahtzee_meedoen', {p_naam: naam}),
+    meedoen: (naam, aantal) => rpc('yahtzee_meedoen', aantal ? {p_naam: naam, p_aantal: aantal} : {p_naam: naam}),
+    aantal: n => rpc('yahtzee_aantal', {p_aantal: n}),
     vul: (naam, vak, score) => rpc('yahtzee_vul', {p_naam: naam, p_vak: vak, p_score: score}),
     stop: () => rpc('yahtzee_stop'),
     galerij: () => rpc('yahtzee_galerij'),
@@ -192,13 +207,17 @@ function maakProef(){
   const schrijf = s => { if (s) localStorage.setItem(SLEUTEL, JSON.stringify(s)); else localStorage.removeItem(SLEUTEL); if (kanaal) kanaal.postMessage(1); };
   return {
     async laad(){ return lees(); },
-    async meedoen(naam){
-      const s = lees() || {spelers: []};
+    async meedoen(naam, aantal){
+      const s = lees() || {spelers: [], aantal: Math.min(10, Math.max(2, aantal || 10))};
       if (!s.spelers.some(p => p.naam.toLowerCase() === naam.toLowerCase())) {
-        if (s.spelers.length >= 6) throw new Error('potje is vol');
+        if (s.spelers.length >= (s.aantal || 10)) throw new Error('potje is vol');
         s.spelers.push({naam, scores: {}});
       }
       schrijf(s);
+    },
+    async aantal(n){
+      const s = lees(); if (!s) throw new Error('geen potje');
+      s.aantal = Math.min(10, Math.max(2, s.spelers.length, n)); schrijf(s);
     },
     async vul(naam, vak, score){
       const s = lees(); if (!s) throw new Error('geen potje');
@@ -309,7 +328,7 @@ async function doe(taak){
   finally { bezig = false; }
 }
 function vertaal(m){
-  return ({'potje is vol':'Het potje is vol (max 6 spelers).', 'geen potje':'Dit potje is net gestopt.', 'speler niet gevonden':'Die speler zit niet (meer) in het potje.', 'ongeldige score':'Die score kan niet in dit vak.'})[m] || 'Er ging iets mis. Probeer het nog eens.';
+  return ({'potje is vol':'Het potje is vol. Tik op "Plek erbij" of pas het aantal spelers aan.', 'geen potje':'Dit potje is net gestopt.', 'speler niet gevonden':'Die speler zit niet (meer) in het potje.', 'ongeldige score':'Die score kan niet in dit vak.'})[m] || 'Er ging iets mis. Probeer het nog eens.';
 }
 let meldingTekst = '';
 function toonMelding(t){ meldingTekst = t; teken(); setTimeout(() => { if (meldingTekst === t) { meldingTekst = ''; teken(); } }, 4000); }
@@ -354,24 +373,37 @@ function tekenCode(){
 }
 async function api_laad_met(c){ const oud = CODE; CODE = c; try { return await api.laad(); } finally { CODE = oud; } }
 
+let startAantal = 3;
+const plekken = () => stand ? (stand.aantal || stand.spelers.length) : 0;
+function teller(waarde, min, max, bijZet){
+  const getal = el('b', {}, waarde);
+  const zet = d => { waarde = Math.min(max, Math.max(min, waarde + d)); getal.textContent = waarde; bijZet(waarde); };
+  return el('div', {class:'aantal'}, el('button', {class:'licht', onclick: () => zet(-1)}, '−'), getal, el('button', {class:'licht', onclick: () => zet(1)}, '+'));
+}
 function tekenStart(leeg){
   const invoer = el('input', {type:'text', maxlength:'20', placeholder:'Je naam', autocomplete:'given-name', enterkeyhint:'go'});
   if (ikBen) invoer.value = ikBen;
+  const vol = !leeg && stand.spelers.length >= plekken();
   const ga = () => {
     const n = invoer.value.trim().slice(0, 20);
     if (!n) { invoer.focus(); return; }
-    invoer.blur(); bewaarNaam(n); doe(() => api.meedoen(n));
+    invoer.blur(); bewaarNaam(n);
+    doe(async () => {
+      if (vol) await api.aantal(stand.spelers.length + 1);
+      await api.meedoen(n, leeg ? startAantal : undefined);
+    });
   };
   invoer.addEventListener('keydown', e => { if (e.key === 'Enter') ga(); });
   const kaart = el('div', {class:'kaart'},
     el('p', {}, leeg ? 'Er loopt nu geen potje. Vul je naam in en start er een. De anderen openen dezelfde link en doen mee.'
-                     : 'Er loopt een potje. Ben je een van deze spelers? Tik op je naam.'));
+                     : `Er loopt een potje (${stand.spelers.length} van ${plekken()} spelers). Ben je een van deze spelers? Tik op je naam.`));
   if (!leeg) {
     const lijst = el('div', {class:'rij', style:'flex-direction:column'});
     for (const p of stand.spelers) lijst.append(el('button', {class:'spelerknop', onclick: () => { bewaarNaam(p.naam); teken(); }}, 'Ik ben ' + p.naam));
-    kaart.append(lijst, el('p', {style:'margin-top:16px'}, 'Nieuw aan tafel? Vul je naam in:'));
+    kaart.append(lijst, el('p', {style:'margin-top:16px'}, vol ? `Alle ${plekken()} plekken zijn bezet. Nieuw aan tafel? Vul je naam in, dan komt er een plek bij:` : 'Nieuw aan tafel? Vul je naam in:'));
   }
-  kaart.append(invoer, el('div', {class:'rij'}, el('button', {onclick: ga}, leeg ? 'Nieuw potje starten' : 'Meedoen')));
+  if (leeg) kaart.append(el('p', {style:'margin:16px 0 0;text-align:center;font-weight:800'}, 'Met hoeveel spelers?'), teller(startAantal, 2, 10, w => startAantal = w));
+  kaart.append(invoer, el('div', {class:'rij'}, el('button', {onclick: ga}, leeg ? 'Nieuw potje starten' : (vol ? 'Plek erbij en meedoen' : 'Meedoen'))));
   if (meldingTekst) kaart.append(el('div', {class:'melding'}, meldingTekst));
   return kaart;
 }
@@ -388,12 +420,15 @@ function tekenTabel(){
     frag.append(el('div', {class:'kaart uitslag'}, '🏆 Klaar! Gewonnen door', el('b', {}, winnaars.join(' & ')), `met ${hoogste} punten`));
   }
 
-  const tabel = el('table');
+  const open = Math.max(0, plekken() - spelers.length);
+  const leeg = (tr, tag) => { for (let i = 0; i < open; i++) tr.append(el(tag || 'td', {class:'open' + (tag ? ' naam' : '')}, tag ? 'open' : '')); return tr; };
+  const tabel = el('table', {class: spelers.length + open > 4 ? 'veel' : ''});
   const kop = el('tr', {}, el('th', {}));
   spelers.forEach(p => kop.append(el('th', {class:'naam' + (p.naam === ikBen ? ' ik' : '')}, p.naam)));
+  leeg(kop, 'th');
   tabel.append(el('thead', {}, kop));
   const body = el('tbody');
-  const n = spelers.length + 1;
+  const n = spelers.length + open + 1;
   const sectie = t => el('tr', {class:'sectie'}, el('td', {colspan: String(n)}, t));
   const celRij = v => {
     const tr = el('tr', {}, el('td', {class:'vak'}, v.naam, v.vast ? el('small', {}, ' ' + v.vast) : null));
@@ -402,12 +437,12 @@ function tekenTabel(){
       const kl = ['cel', s == null ? 'leeg' : (s === 0 ? 'nul' : ''), p.naam === ikBen ? 'ik' : '', isNieuw(p.naam, v.id) ? 'flits' : ''].join(' ');
       tr.append(el('td', {class: kl, onclick: () => openKies(p.naam, v)}, s == null ? '' : (s === 0 ? '–' : s)));
     });
-    return tr;
+    return leeg(tr);
   };
   const somRij = (label, f, kl) => {
     const tr = el('tr', {class: kl || 'sub'}, el('td', {class:'vak'}, label));
     uitkomst.forEach((u, i) => tr.append(el('td', {}, ...f(u, i))));
-    return tr;
+    return leeg(tr);
   };
 
   body.append(sectie('Boven'));
@@ -422,11 +457,12 @@ function tekenTabel(){
     const s = p.scores.extra || 0;
     extra.append(el('td', {class:'cel ' + (s ? '' : 'nul') + (p.naam === ikBen ? ' ik' : '') + (isNieuw(p.naam, 'extra') ? ' flits' : ''), onclick: () => openExtra(p.naam)}, s ? '+' + s * 100 : '–'));
   });
-  body.append(extra);
+  body.append(leeg(extra));
   body.append(somRij('Onder', u => [u.onder + u.extra]));
   body.append(somRij('Totaal', u => [u.totaal, (spelers.length > 1 && u.totaal === hoogste && hoogste > 0) ? el('span', {class:'kroon'}, ' 👑') : null], 'totaal'));
   tabel.append(body);
-  frag.append(tabel);
+  frag.append(el('div', {class:'tabelbak'}, tabel));
+  if (open) frag.append(el('div', {class:'stand-spelers'}, `${spelers.length} van ${plekken()} spelers · de rest kan meedoen via de link`));
   return frag;
 }
 
@@ -539,6 +575,26 @@ function openExtra(naam){
 }
 
 // ---------- Knoppen onderin ----------
+$('spelersKnop').addEventListener('click', () => {
+  let n = plekken();
+  const min = Math.max(2, stand.spelers.length);
+  const naam = el('input', {type:'text', maxlength:'20', placeholder:'Naam (zonder telefoon)'});
+  $('blad').replaceChildren(
+    el('h2', {}, 'Spelers'),
+    el('p', {class:'uitleg'}, `Nu ${stand.spelers.length} spelers aan tafel. Hoeveel plekken wil je?`),
+    teller(Math.max(n, min), min, 10, w => n = w),
+    el('div', {class:'rij'}, el('button', {class:'licht', onclick: sluitKies}, 'Annuleren'),
+      el('button', {onclick: () => { sluitKies(); doe(() => api.aantal(n)); }}, 'Opslaan')),
+    el('p', {class:'uitleg', style:'margin-top:20px'}, 'Speelt er iemand mee zonder telefoon? Zet die er hier bij; iemand anders vult dan zijn scores in.'),
+    naam,
+    el('div', {class:'rij'}, el('button', {class:'licht', onclick: () => {
+      const v = naam.value.trim().slice(0, 20); if (!v) { naam.focus(); return; }
+      sluitKies();
+      doe(async () => { if (stand.spelers.length >= plekken()) await api.aantal(stand.spelers.length + 1); await api.meedoen(v); });
+    }}, 'Speler toevoegen')),
+  );
+  $('scherm').classList.add('open');
+});
 $('stopKnop').addEventListener('click', () => {
   $('blad').replaceChildren(
     el('h2', {}, 'Potje stoppen?'),
