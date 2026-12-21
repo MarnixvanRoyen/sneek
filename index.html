@@ -158,6 +158,7 @@
   .kampstand .wie{grid-column:1/-1;text-align:center;font-size:13px;color:var(--geel);margin:0}
   .kampstand{display:block}
   .kampstand .duel{display:block;width:100%;height:200px}
+  .kampstand .btn.deel{display:block;margin:8px auto 2px}
   .kampstand .aftel{margin:4px 0 2px;text-align:center;font-family:"Titan One",sans-serif;font-weight:400;font-size:15px;color:var(--tekst)}
   .kv{display:inline-block;width:20px;height:14px;border-radius:3px;font:900 10px/14px Nunito,sans-serif;text-align:center;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
   .kv.schev{background:#1f4fa3}
@@ -295,7 +296,7 @@
     <button class="btn deel" id="deelBtn" type="button" hidden>Deel je scoâh in je story</button>
     <div class="kampkeuze" id="kampKeuze" hidden><p>Voâh welk kamp rauz jè?</p><div class="rij"><button class="btn kamp" type="button" data-kamp="schev" aria-pressed="false">Scheveninge</button><button class="btn kamp" type="button" data-kamp="duin" aria-pressed="false">Duindorp</button></div></div>
     <button class="btn" id="startBtn">Beginne, joh!</button>
-    <p class="maker" id="makerStart">Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a><span class="volg"><br>Volg me voâh mooie Haagse plaatjes!<br><a class="en" lang="en" href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">Follow for Hague photos</a></span><span class="versie" id="versie"><br>versie 2026-12-20e</span></p>
+    <p class="maker" id="makerStart">Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a><span class="volg"><br>Volg me voâh mooie Haagse plaatjes!<br><a class="en" lang="en" href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">Follow for Hague photos</a></span><span class="versie" id="versie"><br>versie 2026-12-21a</span></p>
   </div>
 </div>
 
@@ -892,9 +893,10 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
   function tekenStand(lijst) {
     const el = $('kampStand'), st = lijst.stand;
     if (!KERST || !st || !st.iemand) { el.hidden = true; duel = null; return; }
-    el.innerHTML = '<canvas class="duel" id="duelCv" aria-hidden="true"></canvas><p class="aftel" id="aftelKlok"></p><p class="wie" id="duelWie"></p>';
+    el.innerHTML = '<canvas class="duel" id="duelCv" aria-hidden="true"></canvas><p class="aftel" id="aftelKlok"></p><p class="wie" id="duelWie"></p><button class="btn deel" id="feestDeel" type="button" hidden>Zet op je story</button>';
     el.hidden = false;
-    duel = {st, cv:$('duelCv'), klok:$('aftelKlok'), wie:$('duelWie'), brandVan: naOudjaar() ? -1e9 : null, opgehaald: naOudjaar(), tekst:''};
+    duel = {st, cv:$('duelCv'), klok:$('aftelKlok'), wie:$('duelWie'), knop:$('feestDeel'), brandVan: naOudjaar() ? -1e9 : null, opgehaald: naOudjaar(), tekst:''};
+    duel.knop.addEventListener('click', deelFeest);
     duelTekst();
   }
   function winnaar(st) { return st.schev.punte === st.duin.punte ? null : st.schev.punte > st.duin.punte ? 'schev' : 'duin'; }
@@ -917,18 +919,25 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
     const cv = duel.cv, r = cv.getBoundingClientRect(); if (!r.width) return;
     // Oudjaâh! Stapels in de fik, en de vastgezette uitslag ophale
     if (naOudjaar() && duel.brandVan == null) { duel.brandVan = performance.now(); Geluid.vuur && Geluid.vuur(); VW.salvo = 12; }
-    if (naOudjaar() && !duel.opgehaald && performance.now() - (duel.brandVan || 0) > 4000) { duel.opgehaald = true; haalStand().then(st => { if (st && duel) { duel.st = st; duelTekst(); } }); }
+    if (naOudjaar() && !duel.opgehaald && performance.now() - (duel.brandVan || 0) > 4000) { duel.opgehaald = true; haalStand().then(st => { if (st && duel) { duel.st = st; duelTekst(); if (duel.plaatje) duel.plaatje = maakFeestPlaatje(st); } }); }
     if (duel.tik !== Math.floor(Date.now() / 1000)) { duel.tik = Math.floor(Date.now() / 1000); duelTekst(); }
     const d = Math.min(devicePixelRatio || 1, 3), w = Math.round(r.width), h = Math.round(r.height);
     if (cv.width !== w * d || cv.height !== h * d) { cv.width = w * d; cv.height = h * d; }
     const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
-    const st = duel.st, hoogste = Math.max(st.schev.punte, st.duin.punte, 1), win = winnaar(st), MAXL = 16;
-    const brand = duel.brandVan == null ? -1 : Math.min(1, (performance.now() - duel.brandVan) / 6000);   // -1 = nog nie, 0 → 1 = vlamme, 1 = gloeiende hoop
+    const brand = duel.brandVan == null ? -1 : Math.min(1, (performance.now() - duel.brandVan) / 6000);   // -1 = nog nie, 0 → 1 = vlamme, 1 = afterparty
+    tekenTafereel(g, w, h, t, duel.st, brand);
+    // Na het feest: storyknop (actie 54.6, keuze Marnix 21-12: geen naam, alleen het kamp)
+    if (brand >= 1 && duel.knop.hidden) { duel.knop.hidden = false; duel.plaatje = maakFeestPlaatje(duel.st); }
+  }
+  // De twee stapels (en na het feest de afterparty). brand: -1 = nog nie, 0 → 1 = vlamme, 1 = afterparty
+  function tekenTafereel(g, w, h, t, st, brand) {
+    if (brand >= 1) tekenNafeest(g, w, h, t, 'achter');
+    const hoogste = Math.max(st.schev.punte, st.duin.punte, 1), win = winnaar(st), MAXL = 16;
     const voet = h - 42, lh = (voet - h * .22) / MAXL, nf = n => n.toLocaleString('nl-NL');
     [['schev', w * .27], ['duin', w * .73]].forEach(([k, mx]) => {
       const pt = st.verborge ? 0 : st[k].punte, lagen = pt ? Math.max(1, Math.round(MAXL * pt / hoogste)) : 0, breed = Math.min(w * .36, 150);
       g.fillStyle = 'rgba(205,178,122,.9)'; g.beginPath(); g.ellipse(mx, voet + 4, breed * .62, 9, 0, Math.PI, 0); g.fill();   // strandje
-      const zak = brand > 0 ? brand * .85 : 0, n = Math.round(lagen * (1 - zak));
+      const zak = brand > 0 ? brand * .75 : 0, n = Math.round(lagen * (1 - zak));
       let top = voet;
       for (let i = 0; i < n; i++) {
         const f = 1 - .7 * (i / MAXL), bw = breed * f, y = voet - (i + 1) * lh;
@@ -937,7 +946,7 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
         top = y;
       }
       if (brand >= 0) {   // vuur: eerst hoog, daarna een gloeiende hoop die blijft smeule
-        const kracht = brand < 1 ? Math.sin(Math.min(1, brand * 4) * Math.PI / 2) * (1 - brand * .6) : .35, fh = (lagen * lh + 30) * kracht * 1.3;
+        const kracht = brand < 1 ? Math.sin(Math.min(1, brand * 4) * Math.PI / 2) * (1 - brand * .45) : .4, fh = (lagen * lh + 30) * kracht * 1.3;
         g.save(); g.globalCompositeOperation = 'lighter';
         const gl = g.createRadialGradient(mx, voet - fh * .4, 0, mx, voet - fh * .4, breed);
         gl.addColorStop(0, `rgba(255,140,40,${.5 * kracht})`); gl.addColorStop(1, 'rgba(255,80,20,0)'); g.fillStyle = gl; g.fillRect(mx - breed, 0, breed * 2, h);
@@ -956,10 +965,161 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
       }
       // naam + punte onderaan
       g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-      g.font = '800 13px Nunito,sans-serif'; g.fillStyle = '#d7e6e8'; g.fillText(KAMPE[k].naam, mx, h - 3);
-      g.font = '400 18px "Titan One",sans-serif'; g.fillStyle = k === win ? '#f5c518' : '#ffffff'; g.fillText(st.verborge ? '?' : nf(pt), mx, h - 19);
-      if (brand >= 1 && k === win) { g.font = '400 22px "Titan One",sans-serif'; g.fillStyle = '#f5c518'; g.fillText('👑', mx, voet - 40); }
+      g.lineWidth = 3; g.lineJoin = 'round'; g.strokeStyle = 'rgba(15,38,45,.75)';
+      g.font = '800 13px Nunito,sans-serif'; g.strokeText(KAMPE[k].naam, mx, h - 3); g.fillStyle = '#d7e6e8'; g.fillText(KAMPE[k].naam, mx, h - 3);
+      g.font = '400 18px "Titan One",sans-serif'; g.strokeText(st.verborge ? '?' : nf(pt), mx, h - 19); g.fillStyle = k === win ? '#f5c518' : '#ffffff'; g.fillText(st.verborge ? '?' : nf(pt), mx, h - 19);
+      if (brand >= 1 && k === win) kroon(g, mx, Math.max(16, top - 30 + Math.sin(t / 400) * 2), 15);
     });
+    if (brand >= 1) tekenNafeest(g, w, h, t, 'voor');
+  }
+  // ---------- Afterparty (actie 54.6, wens Marnix 21-12): een puinhoop na een heftige Oudjaâh ----------
+  // laag 'achter': strand, rook en een omgevalle pallet; laag 'voor': flesse, rotjeshulze, confetti en lui die nog hange
+  function tekenNafeest(g, w, h, t, laag) {
+    const voet = h - 42, X = f => w * f;
+    if (laag === 'achter') {
+      const zand = g.createLinearGradient(0, voet - 8, 0, h); zand.addColorStop(0, 'rgba(205,178,122,.0)'); zand.addColorStop(.25, 'rgba(205,178,122,.85)'); zand.addColorStop(1, 'rgba(150,120,75,.9)');
+      g.fillStyle = zand; g.fillRect(0, voet - 8, w, h - voet + 8);
+      [X(.27), X(.73)].forEach((mx, j) => {   // rook die blijft opstijge
+        for (let i = 0; i < 6; i++) {
+          const f = ((t / 3200) + i / 6 + j * .37) % 1, y = voet - 24 - f * h * .75, x = mx + Math.sin(f * 5 + i + j) * 12 * f, r = 6 + f * 16;
+          const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, `rgba(190,190,200,${.22 * (1 - f)})`); rg.addColorStop(1, 'rgba(190,190,200,0)');
+          g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+        }
+      });
+      g.save(); g.translate(X(.5) - 2, voet + 2); g.rotate(-.35);   // omgevalle pallet
+      g.fillStyle = '#9a7040'; for (let i = 0; i < 3; i++) g.fillRect(-14, -12 + i * 5, 28, 3);
+      g.fillStyle = '#6f4e2a'; g.fillRect(-13, -13, 3, 14); g.fillRect(10, -13, 3, 14); g.restore();
+      return;
+    }
+    // confetti en rotjeshulze op het zand
+    const KL = ['#f5c518', '#2f8f46', '#d9432f', '#ffffff', '#5aa9ff'];
+    for (let i = 0; i < 26; i++) {
+      const x = (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1 * w, vrij = Math.abs(x / w - .5) < .09 || x / w < .05 || x / w > .95, y = voet + 1 + ((Math.sin(i * 78.233) * 12543.1 % 1 + 1) % 1) * (vrij ? 30 : 6);
+      g.fillStyle = KL[i % 5]; g.fillRect(x, y, 2.4, 1.6);
+    }
+    [[.13, 3, .4], [.45, 18, -.9], [.6, 4, 1.2], [.84, 2, .2], [.97, 24, -1.5]].forEach(([f, dy, a]) => {
+      g.save(); g.translate(X(f), voet + dy); g.rotate(a); g.fillStyle = '#c8362a'; g.fillRect(-4, -1.5, 8, 3); g.fillStyle = '#222'; g.fillRect(3, -1.5, 1.6, 3); g.restore();
+    });
+    // lege flesse (bier, wijn en champagne), kris kras
+    [[.12, 3, 1.4, 'bier'], [.2, 1, -1.5, 'champ'], [.43, 8, 1.57, 'wijn'], [.57, 22, .9, 'bier'], [.66, 2, -1.45, 'champ'], [.81, 3, 1.3, 'wijn'], [.92, 14, -.4, 'bier'], [.37, 2, 1.7, 'bier']]
+      .forEach(([f, dy, a, soort]) => fles(g, X(f), voet + dy, a, soort));
+    // lui die nog hange: links eentje op z'n gat, in het midden eentje die nog staat te zwaaie, vooraan eentje die ligt te pitte
+    persoon(g, X(.06), voet + 4, 'zit', t, '#2b4a8f');
+    persoon(g, X(.5), voet - 2, 'staan', t, '#d9432f');
+    persoon(g, X(.5), h - 10, 'lig', t, '#2f8f46');
+    persoon(g, X(.95), voet + 4, 'hang', t, '#f5c518');
+  }
+  function fles(g, x, y, a, soort) {
+    g.save(); g.translate(x, y); g.rotate(a);
+    g.fillStyle = soort === 'bier' ? '#6b3d1a' : soort === 'wijn' ? '#5a1d2a' : '#1f4a2c';
+    g.beginPath(); g.roundRect(-3, -6, 6, 11, 1.5); g.fill(); g.fillRect(-1.2, -10, 2.4, 5);
+    if (soort === 'champ') { g.fillStyle = '#e8c55a'; g.fillRect(-1.5, -11, 3, 3.5); }
+    g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-1.8, -4, 1, 7);   // glimmetje
+    g.restore();
+  }
+  // simpel poppetje (lijntjes + rond hoofd), verlicht doâh het vuur
+  function persoon(g, x, y, houding, t, shirt) {
+    g.save(); g.translate(x, y); g.lineCap = 'round'; g.lineJoin = 'round';
+    const huid = '#e0b48a', lijn = (pts, kleur, dik) => { g.strokeStyle = kleur; g.lineWidth = dik; g.beginPath(); g.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.stroke(); };
+    const hoofd = (hx, hy, hoed) => { g.fillStyle = huid; g.beginPath(); g.arc(hx, hy, 3.6, 0, 7); g.fill();
+      if (hoed) { g.fillStyle = '#f5c518'; g.beginPath(); g.moveTo(hx - 3, hy - 2.5); g.lineTo(hx + 1 + hoed, hy - 10); g.lineTo(hx + 3, hy - 2); g.fill(); } };
+    if (houding === 'staan') {   // staat nog te zwaaie met een fles in de lucht
+      g.rotate(Math.sin(t / 520) * .14);
+      lijn([-2.5, 0, 0, -10, 2.5, 0], '#1d2733', 2.6);           // benen
+      lijn([0, -10, 0, -20], shirt, 4.2);                         // lijf
+      lijn([0, -18, -5, -13], huid, 1.8);                         // arm omlaag
+      const za = Math.sin(t / 260) * .5; lijn([0, -18, 4, -24 + za * 2, 6 + za, -28], huid, 1.8);   // arm omhoog
+      fles(g, 6.5 + za, -30, .3 + za * .3, 'champ');
+      hoofd(0, -24.5, 1);
+    } else if (houding === 'zit') {   // op z'n gat, achteruit leune, fles aan de mond
+      lijn([0, 0, 9, 0, 12, -1], '#1d2733', 2.6);
+      lijn([0, 0, -4, -9], shirt, 4.2);
+      lijn([-4, -8, -9, -2], huid, 1.8);
+      lijn([-4, -8, 0, -9, -1, -13], huid, 1.8); fles(g, 0, -14, 2.2, 'bier');
+      hoofd(-5.5, -13);
+    } else if (houding === 'hang') {   // zit met het hoofd tussen de knieë
+      lijn([0, 0, 6, -5, 9, 0], '#1d2733', 2.6);
+      lijn([0, 0, 3, -9], shirt, 4.2);
+      lijn([3, -8, 7, -4], huid, 1.8);
+      hoofd(6.5, -9.5, -2);
+    } else {   // ligt te pitte, met zzz
+      lijn([-14, 0, -6, 0], '#1d2733', 2.6); lijn([-6, 0, 3, 0], shirt, 4.2); lijn([1, -1, 6, -5], huid, 1.8);
+      hoofd(7, -1);
+      const f = (t / 1400) % 1; g.fillStyle = `rgba(255,255,255,${1 - f})`; g.font = '800 7px Nunito,sans-serif'; g.textAlign = 'left';
+      g.fillText('z', 11 + f * 4, -6 - f * 8); g.font = '800 5px Nunito,sans-serif'; g.fillText('z', 9 + f * 3, -3 - f * 5);
+    }
+    g.restore();
+  }
+  function kroon(g, x, y, s) {   // gouden kroontje boven de winnende hoop
+    g.save(); g.translate(x, y);
+    g.fillStyle = '#f5c518'; g.strokeStyle = '#8a6a00'; g.lineWidth = Math.max(1, s * .08);
+    g.beginPath(); g.moveTo(-s * .6, s * .35); g.lineTo(-s * .65, -s * .3); g.lineTo(-s * .3, 0); g.lineTo(0, -s * .45); g.lineTo(s * .3, 0); g.lineTo(s * .65, -s * .3); g.lineTo(s * .6, s * .35); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#d9432f'; [[-s * .65, -s * .3], [0, -s * .45], [s * .65, -s * .3]].forEach(([a, b]) => { g.beginPath(); g.arc(a, b, s * .1, 0, 7); g.fill(); });
+    g.restore();
+  }
+
+  // ---------- Storyplaatje van de afterparty (1080x1920) ----------
+  async function maakFeestPlaatje(st) {
+    const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'), nf = n => n.toLocaleString('nl-NL'), w = winnaar(st);
+    try { await Promise.all([document.fonts.load('100px "Titan One"'), document.fonts.load('900 40px Nunito')]); } catch (e) {}
+    const foto = new Image(); foto.src = 'skyline.jpg';
+    try { await foto.decode(); } catch (e) {}
+    g.fillStyle = '#0b1c24'; g.fillRect(0, 0, W, H);
+    if (foto.naturalWidth) {   // skyline, maâh dan 's nachts
+      const fh = W * foto.naturalHeight / foto.naturalWidth;
+      g.drawImage(foto, 0, 0, W, fh); g.fillStyle = 'rgba(8,20,32,.55)'; g.fillRect(0, 0, W, fh);
+      const v = g.createLinearGradient(0, fh * .5, 0, fh); v.addColorStop(0, 'rgba(11,28,36,0)'); v.addColorStop(1, '#0b1c24'); g.fillStyle = v; g.fillRect(0, 0, W, fh + 2);
+    }
+    const tekst = (t, x, y, font, kleur, rand) => {
+      g.font = font; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      if (rand) { g.lineWidth = rand; g.strokeStyle = '#0b1c24'; g.lineJoin = 'round'; g.strokeText(t, x, y); }
+      g.fillStyle = kleur; g.fillText(t, x, y);
+    };
+    tekst('Sneek', W/2, 250, '150px "Titan One"', '#f5c518', 20);
+    g.font = '76px "Titan One"'; const a = g.measureText("op z'n "), b = g.measureText('Haags'), x0 = W/2 - (a.width + b.width)/2;
+    g.textAlign = 'left'; g.lineWidth = 14; g.strokeStyle = '#0b1c24'; g.lineJoin = 'round';
+    g.strokeText("op z'n ", x0, 345); g.fillStyle = '#f3efe2'; g.fillText("op z'n ", x0, 345);
+    g.strokeText('Haags', x0 + a.width, 345); g.fillStyle = '#5cc275'; g.fillText('Haags', x0 + a.width, 345);
+    tekst('Afterparty Oudjaâh 2026', W/2, 450, '900 52px Nunito', '#f3efe2', 10);
+    // het tafereel in een donker vlak
+    const PX = 60, PY = 500, PW = W - 120, PH = 690;
+    g.save(); g.beginPath(); g.roundRect(PX, PY, PW, PH, 44); g.clip();
+    const lucht = g.createLinearGradient(0, PY, 0, PY + PH); lucht.addColorStop(0, '#0a1622'); lucht.addColorStop(1, '#1d3340'); g.fillStyle = lucht; g.fillRect(PX, PY, PW, PH);
+    for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${.3 + (i % 3) * .2})`; g.fillRect(PX + ((i * 197) % PW), PY + ((i * 113) % (PH * .45)), 3, 3); }   // sterre
+    [[.22, .16, '#f5c518'], [.78, .12, '#4fd36e'], [.5, .07, '#ff5a4e']].forEach(([fx, fy, kl]) => {   // laatste vuurwerk
+      const cx = PX + PW * fx, cy = PY + PH * fy; g.fillStyle = kl;
+      for (let i = 0; i < 18; i++) { const hk = i / 18 * Math.PI * 2; for (let r = 1; r <= 3; r++) { g.globalAlpha = 1 - r * .25; g.beginPath(); g.arc(cx + Math.cos(hk) * r * 22, cy + Math.sin(hk) * r * 22, 5 - r, 0, 7); g.fill(); } }
+      g.globalAlpha = 1;
+    });
+    g.translate(PX, PY + 20); g.scale(3, 3);
+    tekenTafereel(g, PW / 3, (PH - 20) / 3, 2600, st, 1);
+    g.restore();
+    g.lineWidth = 6; g.strokeStyle = '#f5c518'; g.beginPath(); g.roundRect(PX, PY, PW, PH, 44); g.stroke();
+    // uitslag (geen name: wie in welk kamp zit blijft geheim)
+    if (w) {
+      tekst(`${KAMPE[w].naam} wint!`, W/2, 1320, '104px "Titan One"', '#f5c518', 16);
+      tekst(`${nf(st[w].punte)} tegen ${nf(st[w === 'schev' ? 'duin' : 'schev'].punte)} punte`, W/2, 1395, '900 48px Nunito', '#f3efe2');
+    } else tekst('Gelijkspel!', W/2, 1340, '104px "Titan One"', '#f5c518', 16);
+    tekst('Speel zelf op haagsesneek.nl', W/2, 1490, '900 50px Nunito', '#f3efe2');
+    tekst('Gemaakt doâh', W/2, 1565, '900 40px Nunito', '#a9c3c6');
+    tekst('@the_hague_beachlife', W/2, 1640, '72px "Titan One"', '#f5c518');
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .92));
+    const f = new File([blob], 'sneek-oudjaah-2026.jpg', {type: 'image/jpeg'});
+    if (duel) duel.plaatjeFile = f;
+    return f;
+  }
+  async function deelFeest(e) {
+    e.stopPropagation();
+    tel('oudjaar-gedeeld', 'Oudjaâh-afterparty gedeeld in story');
+    const knop = e.currentTarget, f = (duel && duel.plaatjeFile) || (duel && await duel.plaatje);
+    if (!f) return;
+    if (navigator.canShare && navigator.canShare({files: [f]})) {
+      try { await navigator.share({files: [f]}); return; } catch (err) { if (err.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name;   // computer: plaatje downloade
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    knop.textContent = 'Plaatje opgeslage! Zet \'m in je story';
   }
   function tekenLijst(ol, lijst, max = 10) {
     tekenStand(lijst);
