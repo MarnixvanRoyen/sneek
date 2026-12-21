@@ -296,7 +296,7 @@
     <button class="btn deel" id="deelBtn" type="button" hidden>Deel je scoâh in je story</button>
     <div class="kampkeuze" id="kampKeuze" hidden><p>Voâh welk kamp rauz jè?</p><div class="rij"><button class="btn kamp" type="button" data-kamp="schev" aria-pressed="false">Scheveninge</button><button class="btn kamp" type="button" data-kamp="duin" aria-pressed="false">Duindorp</button></div></div>
     <button class="btn" id="startBtn">Beginne, joh!</button>
-    <p class="maker" id="makerStart">Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a><span class="volg"><br>Volg me voâh mooie Haagse plaatjes!<br><a class="en" lang="en" href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">Follow for Hague photos</a></span><span class="versie" id="versie"><br>versie 2026-12-21b</span></p>
+    <p class="maker" id="makerStart">Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a><span class="volg"><br>Volg me voâh mooie Haagse plaatjes!<br><a class="en" lang="en" href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">Follow for Hague photos</a></span><span class="versie" id="versie"><br>versie 2026-12-21c</span></p>
   </div>
 </div>
 
@@ -492,6 +492,8 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
   // Testen: ?aftel=90 = over 90 seconde is het "Oudjaâh". De stand ligt vanaf dat moment vast in Supabase (SQL 120).
   const OUDJAAR = (() => { const a = +new URLSearchParams(location.search).get('aftel'); return a > 0 ? Date.now() + a * 1000 : Date.parse('2027-01-01T00:00:00+01:00'); })();
   const naOudjaar = () => Date.now() >= OUDJAAR;
+  // Laatste dag (31-12, keuze Marnix 21-12): de stand is geheim, stapels even hoog, pas om 00:00 zie je wie wint. Teste: ?aftel=90 valt altijd in de laatste dag
+  const geheimTijd = () => !naOudjaar() && OUDJAAR - Date.now() <= 864e5;
   const KERST = (() => {
     const q = new URLSearchParams(location.search).get('kerst');
     if (q === '1') return true; if (q === '0') return false;
@@ -915,7 +917,7 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
     duel.klok.textContent = s <= 60 ? `Nog ${s}… ` + (s <= 10 ? '🔥' : 'Aftelle tot Oudjaâh!')
       : dg ? `Nog ${mv(dg, 'dag', 'dage')}, ${mv(u, 'uur', 'uur')} en ${mv(m, 'minuut', 'minute')} tot Oudjaâh!`
       : `Nog ${u ? mv(u, 'uur', 'uur') + ', ' : ''}${mv(m, 'minuut', 'minute')} en ${mv(sec, 'seconde', 'seconde')} tot Oudjaâh!`;
-    duel.wie.textContent = st.verborge ? 'Wie staat voâh? Dat zie je zodra elk kamp 5 spelâhs heeft. Rauze maâh!' : w ? `${KAMPE[w].naam} staat voâh! Om 00:00 gaat-ie de fik in.` : 'Gelijk! Rauze maâh!';
+    duel.wie.textContent = geheimTijd() ? 'Wie wint? Dat zie je om 00:00. Rauze maâh!' : st.verborge ? 'Wie staat voâh? Dat zie je zodra elk kamp 5 spelâhs heeft. Rauze maâh!' : w ? `${KAMPE[w].naam} staat voâh! Om 00:00 gaat-ie de fik in.` : 'Gelijk! Rauze maâh!';
   }
   function tekenDuel(t) {
     if (!duel || $('kampStand').hidden || $('ovLijst').hidden) return;
@@ -935,10 +937,11 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
   // De twee stapels (en na het feest de afterparty). brand: -1 = nog nie, 0 → 1 = vlamme, 1 = afterparty
   function tekenTafereel(g, w, h, t, st, brand) {
     if (brand >= 1) tekenNafeest(g, w, h, t, 'achter');
-    const hoogste = Math.max(st.schev.punte, st.duin.punte, 1), win = winnaar(st), MAXL = 16;
+    const geheim = brand < 0 && geheimTijd();   // 31-12: even hoog, geen winnaar te zien
+    const hoogste = Math.max(st.schev.punte, st.duin.punte, 1), win = geheim ? null : winnaar(st), MAXL = 16;
     const voet = h - 42, lh = (voet - h * .22) / MAXL, nf = n => n.toLocaleString('nl-NL');
     [['schev', w * .27], ['duin', w * .73]].forEach(([k, mx]) => {
-      const pt = st.verborge ? 0 : st[k].punte, lagen = pt ? Math.max(1, Math.round(MAXL * pt / hoogste)) : 0, breed = Math.min(w * .36, 150);
+      const pt = st.verborge ? 0 : st[k].punte, lagen = geheim && (st.schev.punte || st.duin.punte) ? Math.round(MAXL * .8) : pt ? Math.max(1, Math.round(MAXL * pt / hoogste)) : 0, breed = Math.min(w * .36, 150);
       g.fillStyle = 'rgba(205,178,122,.9)'; g.beginPath(); g.ellipse(mx, voet + 4, breed * .62, 9, 0, Math.PI, 0); g.fill();   // strandje
       const zak = brand > 0 ? brand * .75 : 0, n = Math.round(lagen * (1 - zak));
       let top = voet;
@@ -969,7 +972,7 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
       // naam + punte onderaan
       g.textAlign = 'center'; g.textBaseline = 'alphabetic';
       g.lineWidth = 3; g.lineJoin = 'round'; g.strokeStyle = 'rgba(15,38,45,.75)';
-      g.font = '400 16px "Titan One",sans-serif'; g.strokeText(KAMPE[k].naam, mx, h - 8); g.fillStyle = !st.verborge && k === win ? '#f5c518' : '#ffffff'; g.fillText(KAMPE[k].naam, mx, h - 8);   // geen totale (keuze Marnix 21-12)
+      g.font = '400 16px "Titan One",sans-serif'; g.strokeText(KAMPE[k].naam, mx, h - 8); g.fillStyle = !st.verborge && k === win && !geheim ? '#f5c518' : '#ffffff'; g.fillText(KAMPE[k].naam, mx, h - 8);   // geen totale (keuze Marnix 21-12)
       if (brand >= 1 && k === win) kroon(g, mx, Math.max(16, top - 30 + Math.sin(t / 400) * 2), 15);
     });
     if (brand >= 1) tekenNafeest(g, w, h, t, 'voor');
@@ -1394,7 +1397,7 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
     ctx.fillStyle = `rgba(14,34,42,${dim * Math.min(1, (intro.duur - e) / 300)})`; ctx.fillRect(0, 0, W, W);
     if (intro.lang && e < intro.tel + 300) {
       ctx.globalAlpha = Math.max(0, Math.min(1, 1 - (e - intro.tel + 250) / 450));
-      const st = introStand, nf = n => n.toLocaleString('nl-NL'), open = st && !st.verborge, w = open ? winnaar(st) : null;
+      const st = introStand, nf = n => n.toLocaleString('nl-NL'), open = st && !st.verborge && !geheimTijd(), w = open ? winnaar(st) : null;
       tekst('DE STRIJD OM HET STRAND', M, W * .11, S * .72, '#dce6e2', S * .16);
       const vw = W * .32, vh = vw * .64, fy = W * .23;
       [['schev', -1], ['duin', 1]].forEach(([k, kant]) => {
@@ -1421,12 +1424,12 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
       const tg = uit((e - 1500) / 450);
       if (tg > 0) {
         const mijn = KAMPE[kamp].naam, ander = kamp === 'schev' ? 'duin' : 'schev', vs = st ? st[kamp].punte - st[ander].punte : 0;
-        const zin = !st ? `Rauze voâh ${mijn}, âhwe!` : st.verborge ? 'Wie staat voâh? Dat blèft nog effe geheim…' : vs === 0 ? 'Gelijk! Elke pallet telt, âhwe!'
+        const zin = !st ? `Rauze voâh ${mijn}, âhwe!` : geheimTijd() ? 'Wie wint? Dat zie je om 00:00, âhwe!' : st.verborge ? 'Wie staat voâh? Dat blèft nog effe geheim…' : vs === 0 ? 'Gelijk! Elke pallet telt, âhwe!'
           : vs > 0 ? `${mijn} staat voâh. Hou ze vast!` : `${mijn} staat achtâh. Rauze, âhwe!`;
         const dg = Math.ceil((OUDJAAR - Date.now()) / 864e5);
         ctx.save(); ctx.globalAlpha *= tg; ctx.translate(0, (1 - tg) * S * .8);
         tekst(zin, M, W * .74, S * .82, '#f5c518', S * .2);
-        tekst(dg > 1 ? `Nog ${dg} dage tot Oudjaâh: dan gaat de hoogste stapel de fik in!` : 'Om 00:00 gaat de hoogste stapel de fik in!', M, W * .81, S * .52, '#dce6e2', 0, '900');
+        tekst(dg > 1 ? `Nog ${dg} dage tot Oudjaâh: dan gaat de hoogste stapel de fik in!` : 'Om 00:00 gaan de stapels de fik in!', M, W * .81, S * .52, '#dce6e2', 0, '900');
         ctx.restore();
       }
       ctx.globalAlpha = 1;
