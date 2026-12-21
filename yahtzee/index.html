@@ -77,14 +77,44 @@
   .teller{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px 0 4px}
   .teller b{font-family:"Titan One",sans-serif;font-weight:400;font-size:40px;min-width:60px;text-align:center}
   .teller button{width:64px;font-size:28px;padding:8px}
+  /* ===== Pimp (actie 253 deel 2): ooievaar, feest, eregalerij ===== */
+  .ooi{width:34px;height:42px;color:#fff;flex:none;animation:dobber 3.2s ease-in-out infinite;transform-origin:50% 100%}
+  .ooi svg{width:100%;height:100%;display:block}
+  @keyframes dobber{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-2px)}}
+  .titel{display:flex;align-items:flex-end;gap:8px}
+  #feest{position:fixed;inset:0;pointer-events:none;z-index:20}
+  .knal{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:21}
+  .knal b{font-family:"Titan One",sans-serif;font-weight:400;font-size:clamp(44px,14vw,84px);color:var(--zand);text-shadow:0 4px 0 var(--rood),0 8px 24px rgba(0,0,0,.5);animation:knal 1.8s cubic-bezier(.2,1.4,.3,1) forwards}
+  .knal span{font-weight:900;font-size:20px;color:#fff;margin-top:6px;animation:knal 1.8s .1s cubic-bezier(.2,1.4,.3,1) both}
+  @keyframes knal{0%{transform:scale(.2) rotate(-8deg);opacity:0}25%{transform:scale(1.12) rotate(2deg);opacity:1}80%{transform:scale(1);opacity:1}100%{transform:scale(1.05);opacity:0}}
+  .vlieg{position:fixed;top:30%;left:-120px;width:110px;height:136px;color:#fff;z-index:22;pointer-events:none;animation:vlieg 2.6s ease-in-out forwards}
+  .vlieg svg{width:100%;height:100%}
+  @keyframes vlieg{0%{transform:translate(0,40px) rotate(-10deg)}50%{transform:translate(60vw,-40px) rotate(6deg)}100%{transform:translate(calc(100vw + 240px),-120px) rotate(-4deg)}}
+  .winnaar{position:fixed;inset:0;z-index:15;background:rgba(10,25,30,.82);display:flex;align-items:center;justify-content:center;padding:20px}
+  .winnaar .doos{background:var(--zee2);border-radius:22px;padding:26px 22px;text-align:center;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:knal 0.8s cubic-bezier(.2,1.4,.3,1) both;animation-name:binnen}
+  @keyframes binnen{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+  .winnaar .ooi{width:70px;height:86px;margin:0 auto 6px}
+  .winnaar h2{font-family:"Titan One",sans-serif;font-weight:400;color:var(--zand);font-size:34px;margin:0}
+  .winnaar p{margin:8px 0 18px}
+  .galerij{margin-top:14px}
+  .galerij h3{font-family:"Titan One",sans-serif;font-weight:400;color:var(--zand);font-size:18px;margin:0 0 8px}
+  .galerij ol{margin:0;padding:0;list-style:none}
+  .galerij li{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px solid #2c5361;font-weight:700}
+  .galerij li b{color:var(--zand)}
+  .galerij li:first-child span::before{content:"👑 "}
+  .maker{text-align:center;font-size:13px;opacity:.75;margin-top:22px;display:flex;align-items:center;justify-content:center;gap:6px}
+  .maker .ooi{width:18px;height:22px;animation:none}
+  .maker a{color:var(--zand)}
+  @media (prefers-reduced-motion:reduce){.ooi{animation:none}}
 </style>
 </head>
 <body>
 <div class="kop">
-  <h1>Yahtzee</h1>
+  <div class="titel"><span class="ooi"><svg viewBox="2 12 90 114" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M44 122 L58 122 M51 122 L51 74 C41 74 35 66 39 58 C45 47 64 48 86 62 C70 67 54 65 47 55 C40 45 34 36 36 26 C38 17 47 18 47 24 C47 29 40 29 38 24" stroke="currentColor" stroke-width="5"/><path d="M66 54 C74 56 80 59 86 62" stroke="#2f8f46" stroke-width="6"/><path d="M38 24 L6 32" stroke="#f5c518" stroke-width="5.5"/><circle cx="42.6" cy="22.4" r="2.2" fill="currentColor"/></svg></span><h1>Yahtzee</h1></div>
   <span class="live" id="live"><i></i><span id="liveTekst">verbinden…</span></span>
 </div>
 <main id="app"></main>
+<canvas id="feest"></canvas>
 <div class="onder" id="onder" hidden>
   <div class="rij">
     <button class="licht" id="deelKnop">Link delen</button>
@@ -92,7 +122,8 @@
   </div>
 </div>
 <div class="scherm" id="scherm"><div class="blad" id="blad"></div></div>
-<div class="versie" id="versie">versie 2026-12-21c · actie 253</div>
+<div class="maker"><span class="ooi"><svg viewBox="2 12 90 114" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M44 122 L58 122 M51 122 L51 74 C41 74 35 66 39 58 C45 47 64 48 86 62 C70 67 54 65 47 55 C40 45 34 36 36 26 C38 17 47 18 47 24 C47 29 40 29 38 24" stroke="currentColor" stroke-width="5"/><path d="M66 54 C74 56 80 59 86 62" stroke="#2f8f46" stroke-width="6"/><path d="M38 24 L6 32" stroke="#f5c518" stroke-width="5.5"/><circle cx="42.6" cy="22.4" r="2.2" fill="currentColor"/></svg></span>Een spelletje van <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a></div>
+<div class="versie" id="versie">versie 2026-12-21d · actie 253</div>
 
 <script>
 "use strict";
@@ -150,6 +181,7 @@ function maakSupabase(){
     meedoen: naam => rpc('yahtzee_meedoen', {p_naam: naam}),
     vul: (naam, vak, score) => rpc('yahtzee_vul', {p_naam: naam, p_vak: vak, p_score: score}),
     stop: () => rpc('yahtzee_stop'),
+    galerij: () => rpc('yahtzee_galerij'),
     luister(){},   // geen live-kanaal nodig: de pagina kijkt elke 2 seconden even
   };
 }
@@ -172,8 +204,21 @@ function maakProef(){
       const s = lees(); if (!s) throw new Error('geen potje');
       const p = s.spelers.find(p => p.naam.toLowerCase() === naam.toLowerCase());
       if (score == null) delete p.scores[vak]; else p.scores[vak] = score;
+      const vol = s.spelers.length >= 2 && s.spelers.every(p => reken(p.scores).ingevuld === ALLE_VAKKEN.length);
+      if (vol && !s.klaar) {
+        s.klaar = true;
+        const hoog = Math.max(...s.spelers.map(p => reken(p.scores).totaal));
+        const g = JSON.parse(localStorage.getItem(SLEUTEL + '_galerij') || '[]');
+        for (const w of s.spelers.filter(p => reken(p.scores).totaal === hoog)) {
+          const rij = g.find(x => x.naam.toLowerCase() === w.naam.toLowerCase());
+          if (rij) rij.keer++; else g.push({naam: w.naam, keer: 1});
+        }
+        g.sort((a, b) => b.keer - a.keer);
+        localStorage.setItem(SLEUTEL + '_galerij', JSON.stringify(g));
+      }
       schrijf(s);
     },
+    async galerij(){ return JSON.parse(localStorage.getItem(SLEUTEL + '_galerij') || '[]'); },
     async stop(){ schrijf(null); },
     luister(bijWijziging, bijStatus){ if (kanaal) kanaal.onmessage = bijWijziging; bijStatus(true); },
   };
@@ -190,6 +235,17 @@ let ikBen = sessionStorage.getItem(NAAM_SLEUTEL) || localStorage.getItem(NAAM_SL
 let bezig = false;
 
 const $ = id => document.getElementById(id);
+let galerij = [];
+async function haalGalerij(){
+  if (geenToegang) return;
+  try { galerij = await api.galerij() || []; teken(); } catch(e) {}
+}
+function tekenGalerij(){
+  if (!galerij.length) return null;
+  const ol = el('ol');
+  galerij.slice(0, 10).forEach(g => ol.append(el('li', {}, el('span', {}, g.naam), el('b', {}, g.keer + '× gewonnen'))));
+  return el('div', {class:'kaart galerij'}, el('h3', {}, 'Eregalerij'), ol);
+}
 const el = (tag, attrs, ...kids) => {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
@@ -222,15 +278,22 @@ async function laad(){
 function zoekVerschil(oud, nieuw){
   vorige = oud;
   if (!oud || !nieuw) return;
+  let iets = false, groot = null;
   for (const p of nieuw.spelers) {
     const o = oud.spelers.find(x => x.naam === p.naam);
     if (!o) { laatst = `${p.naam} doet mee`; continue; }
     for (const vak of [...ALLE_VAKKEN, 'extra']) {
       if (p.scores[vak] !== o.scores[vak]) {
+        iets = true;
         laatst = p.scores[vak] == null ? `${p.naam}: ${vakNaam(vak)} gewist` : `${p.naam}: ${vakNaam(vak)} ${vak === 'extra' ? '× ' + p.scores[vak] : p.scores[vak]}`;
+        if (vak === 'yahtzee' && p.scores[vak] === 50) groot = {tekst:'YAHTZEE!', sub:`${p.naam} gooit vijf dezelfde`, ooi:true};
+        if (vak === 'extra' && (p.scores.extra || 0) > (o.scores.extra || 0)) groot = {tekst:'NÓG EEN!', sub:`+100 voor ${p.naam}`, ooi:true};
       }
     }
+    if (!groot && reken(p.scores).bonus && !reken(o.scores).bonus) groot = {tekst:'BONUS!', sub:`+35 voor ${p.naam}`};
   }
+  if (groot) Feest.knal(groot);
+  if (nieuw.klaar && !oud.klaar) haalGalerij();
 }
 function isNieuw(naam, vak){
   if (!vorige) return false;
@@ -260,11 +323,13 @@ function teken(){
   $('onder').hidden = !(stand && speeltMee());
   if (!geladen) { app.append(el('div', {class:'kaart'}, el('p', {}, 'Even laden…'))); return; }
   if (geenToegang) { $('onder').hidden = true; zetLive(false, 'code nodig'); return app.append(tekenCode()); }
-  if (!stand) return app.append(tekenStart(true));
-  if (!speeltMee()) return app.append(tekenStart(false));
+  if (!stand) { app.append(tekenStart(true)); const g = tekenGalerij(); if (g) app.append(g); return; }
+  if (!speeltMee()) { app.append(tekenStart(false)); const g = tekenGalerij(); if (g) app.append(g); return; }
   app.append(tekenTabel());
   app.append(el('div', {class:'laatst'}, laatst ? 'Net: ' + laatst : ''));
   if (meldingTekst) app.append(el('div', {class:'melding', style:'text-align:center'}, meldingTekst));
+  const g = tekenGalerij(); if (g) app.append(g);
+  vierWinnaar();
 }
 
 function tekenCode(){
@@ -276,7 +341,7 @@ function tekenCode(){
     invoer.blur(); melding.textContent = 'Even kijken…';
     try {
       const nieuw = await api_laad_met(c);
-      zetCode(c); geenToegang = false; codeMelding = ''; stand = nieuw; geladen = true; zetLive(true, 'live'); teken();
+      zetCode(c); geenToegang = false; codeMelding = ''; stand = nieuw; geladen = true; zetLive(true, 'live'); teken(); haalGalerij();
     } catch(e) {
       melding.textContent = e.message === 'even dicht' ? 'Te vaak een foute code. Probeer het over 15 minuten opnieuw.'
                           : e.message === 'geen toegang' ? 'Die code klopt niet.' : 'Geen verbinding. Probeer het nog eens.';
@@ -365,6 +430,65 @@ function tekenTabel(){
   return frag;
 }
 
+// ---------- Winnaar vieren (1 keer per potje per telefoon) ----------
+function vierWinnaar(){
+  if (!stand || !stand.spelers.length) return;
+  const uit = stand.spelers.map(p => ({naam: p.naam, ...reken(p.scores)}));
+  const vol = uit.every(u => u.ingevuld === ALLE_VAKKEN.length);
+  if (!vol) return;
+  const sleutel = 'yahtzee_gevierd:' + uit.map(u => u.naam + u.totaal).join('|');
+  try { if (sessionStorage.getItem(sleutel)) return; sessionStorage.setItem(sleutel, '1'); } catch(e) {}
+  const hoog = Math.max(...uit.map(u => u.totaal));
+  const winnaars = uit.filter(u => u.totaal === hoog).map(u => u.naam);
+  const ooi = document.querySelector('.ooi').cloneNode(true);
+  const scherm = el('div', {class:'winnaar'}, el('div', {class:'doos'}, ooi,
+    el('h2', {}, winnaars.join(' & ')),
+    el('p', {}, `wint met ${hoog} punten!`),
+    el('div', {class:'rij'}, el('button', {onclick: () => scherm.remove()}, 'Bekijk de stand'))));
+  document.body.append(scherm);
+  Feest.confetti(260); setTimeout(() => Feest.confetti(200), 900);
+  if (galerij.length === 0 || !stand.klaar) haalGalerij();
+}
+
+// ---------- Feest: confetti en de vliegende ooievaar ----------
+const Feest = (() => {
+  const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const OOI = document.querySelector('.ooi').innerHTML;
+  // Confetti op een canvas
+  const doek = $('feest'), ctx = doek.getContext('2d');
+  let deeltjes = [], loopt = false;
+  const KLEUREN = ['#ecd9a8', '#d9432f', '#f5c518', '#2f8f46', '#ffffff', '#5fbf7f'];
+  function confetti(aantal){
+    if (rustig) return;
+    const W = doek.width = innerWidth * devicePixelRatio, H = doek.height = innerHeight * devicePixelRatio;
+    doek.style.width = innerWidth + 'px'; doek.style.height = innerHeight + 'px';
+    for (let i = 0; i < aantal; i++) deeltjes.push({
+      x: W * (.2 + Math.random() * .6), y: H * .35, vx: (Math.random() - .5) * 26 * devicePixelRatio, vy: (-Math.random() * 22 - 8) * devicePixelRatio,
+      w: (6 + Math.random() * 6) * devicePixelRatio, h: (10 + Math.random() * 8) * devicePixelRatio, r: Math.random() * 6, vr: (Math.random() - .5) * .4,
+      k: KLEUREN[i % KLEUREN.length], leven: 160 + Math.random() * 60,
+    });
+    if (!loopt) { loopt = true; requestAnimationFrame(stap); }
+  }
+  function stap(){
+    ctx.clearRect(0, 0, doek.width, doek.height);
+    deeltjes = deeltjes.filter(d => d.leven-- > 0 && d.y < doek.height + 40);
+    for (const d of deeltjes) {
+      d.vy += .55 * devicePixelRatio; d.vx *= .985; d.vy *= .985; d.x += d.vx; d.y += d.vy; d.r += d.vr;
+      ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.r); ctx.scale(1, Math.cos(d.r * 2));
+      ctx.fillStyle = d.k; ctx.globalAlpha = Math.min(1, d.leven / 40); ctx.fillRect(-d.w / 2, -d.h / 2, d.w, d.h); ctx.restore();
+    }
+    if (deeltjes.length) requestAnimationFrame(stap); else { loopt = false; ctx.clearRect(0, 0, doek.width, doek.height); }
+  }
+  function knal({tekst, sub, ooi}){
+    confetti(220);
+    if (rustig) return;
+    const k = el('div', {class:'knal'}, el('b', {}, tekst), el('span', {}, sub || ''));
+    document.body.append(k); setTimeout(() => k.remove(), 1900);
+    if (ooi) { const v = el('div', {class:'vlieg'}); v.innerHTML = OOI; document.body.append(v); setTimeout(() => v.remove(), 2700); }
+  }
+  return {confetti, knal};
+})();
+
 // ---------- Kiesvel ----------
 function sluitKies(){ $('scherm').classList.remove('open'); }
 $('scherm').addEventListener('click', e => { if (e.target === $('scherm')) sluitKies(); });
@@ -439,7 +563,8 @@ api.luister(() => laad(), ok => zetLive(ok, 'proef'));
 setInterval(() => { if (document.visibilityState === 'visible' && !bezig && !geenToegang) laad(); }, 2000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') laad(); });
 if (PROEF) $('versie').textContent += ' · proef';
-laad();
+laad().then(haalGalerij);
+setInterval(() => { if (document.visibilityState === 'visible' && !geenToegang) haalGalerij(); }, 30000);
 </script>
 </body>
 </html>
