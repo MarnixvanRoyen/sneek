@@ -137,7 +137,7 @@
 </div>
 <div class="scherm" id="scherm"><div class="blad" id="blad"></div></div>
 <div class="maker"><span class="ooi"><svg viewBox="2 12 90 114" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M44 122 L58 122 M51 122 L51 74 C41 74 35 66 39 58 C45 47 64 48 86 62 C70 67 54 65 47 55 C40 45 34 36 36 26 C38 17 47 18 47 24 C47 29 40 29 38 24" stroke="currentColor" stroke-width="5"/><path d="M66 54 C74 56 80 59 86 62" stroke="#2f8f46" stroke-width="6"/><path d="M38 24 L6 32" stroke="#f5c518" stroke-width="5.5"/><circle cx="42.6" cy="22.4" r="2.2" fill="currentColor"/></svg></span>Een spelletje van <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a></div>
-<div class="versie" id="versie">versie 2026-12-21e · actie 253</div>
+<div class="versie" id="versie">versie 2026-12-21f · actie 253</div>
 
 <script>
 "use strict";
@@ -328,7 +328,7 @@ async function doe(taak){
   finally { bezig = false; }
 }
 function vertaal(m){
-  return ({'potje is vol':'Het potje is vol. Tik op "Plek erbij" of pas het aantal spelers aan.', 'geen potje':'Dit potje is net gestopt.', 'speler niet gevonden':'Die speler zit niet (meer) in het potje.', 'ongeldige score':'Die score kan niet in dit vak.'})[m] || 'Er ging iets mis. Probeer het nog eens.';
+  return ({'potje is begonnen':'Dit potje is al begonnen: er kan niemand meer bij.', 'potje is vol':'Het potje is vol. Tik op "Plek erbij" of pas het aantal spelers aan.', 'geen potje':'Dit potje is net gestopt.', 'speler niet gevonden':'Die speler zit niet (meer) in het potje.', 'ongeldige score':'Die score kan niet in dit vak.'})[m] || 'Er ging iets mis. Probeer het nog eens.';
 }
 let meldingTekst = '';
 function toonMelding(t){ meldingTekst = t; teken(); setTimeout(() => { if (meldingTekst === t) { meldingTekst = ''; teken(); } }, 4000); }
@@ -374,7 +374,9 @@ function tekenCode(){
 async function api_laad_met(c){ const oud = CODE; CODE = c; try { return await api.laad(); } finally { CODE = oud; } }
 
 let startAantal = 3;
-const plekken = () => stand ? (stand.aantal || stand.spelers.length) : 0;
+// Begonnen = iemand vult z'n 2e vak in (de eerste gooit weer): dan kan er niemand meer bij
+const begonnen = () => !!stand && stand.spelers.some(p => ALLE_VAKKEN.filter(v => p.scores[v] != null).length >= 2);
+const plekken = () => stand ? (begonnen() ? stand.spelers.length : (stand.aantal || stand.spelers.length)) : 0;
 function teller(waarde, min, max, bijZet){
   const getal = el('b', {}, waarde);
   const zet = d => { waarde = Math.min(max, Math.max(min, waarde + d)); getal.textContent = waarde; bijZet(waarde); };
@@ -400,6 +402,11 @@ function tekenStart(leeg){
   if (!leeg) {
     const lijst = el('div', {class:'rij', style:'flex-direction:column'});
     for (const p of stand.spelers) lijst.append(el('button', {class:'spelerknop', onclick: () => { bewaarNaam(p.naam); teken(); }}, 'Ik ben ' + p.naam));
+    if (begonnen()) {
+      kaart.append(lijst, el('p', {style:'margin-top:16px'}, 'Nieuw aan tafel? Dit potje is al bezig, er kan niemand meer bij. Doe mee bij het volgende potje!'));
+      if (meldingTekst) kaart.append(el('div', {class:'melding'}, meldingTekst));
+      return kaart;
+    }
     kaart.append(lijst, el('p', {style:'margin-top:16px'}, vol ? `Alle ${plekken()} plekken zijn bezet. Nieuw aan tafel? Vul je naam in, dan komt er een plek bij:` : 'Nieuw aan tafel? Vul je naam in:'));
   }
   if (leeg) kaart.append(el('p', {style:'margin:16px 0 0;text-align:center;font-weight:800'}, 'Met hoeveel spelers?'), teller(startAantal, 2, 10, w => startAantal = w));
@@ -576,6 +583,12 @@ function openExtra(naam){
 
 // ---------- Knoppen onderin ----------
 $('spelersKnop').addEventListener('click', () => {
+  if (begonnen()) {
+    $('blad').replaceChildren(el('h2', {}, 'Spelers'),
+      el('p', {class:'uitleg'}, `Het potje is al begonnen met ${stand.spelers.length} spelers. Er kan nu niemand meer bij; dat kan weer bij het volgende potje.`),
+      el('div', {class:'rij'}, el('button', {class:'licht', onclick: sluitKies}, 'Sluiten')));
+    $('scherm').classList.add('open'); return;
+  }
   let n = plekken();
   const min = Math.max(2, stand.spelers.length);
   const naam = el('input', {type:'text', maxlength:'20', placeholder:'Naam (zonder telefoon)'});
