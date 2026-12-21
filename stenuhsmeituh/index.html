@@ -106,6 +106,8 @@
   .maker .ooi{width:18px;height:22px;animation:none}
   .maker a{color:var(--zand)}
   @media (prefers-reduced-motion:reduce){.ooi{animation:none}}
+  td.cel.ander{opacity:.72}
+  .melding.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%) rotate(-1.5deg);width:max-content;max-width:90vw;background:var(--rood);color:#fff;padding:10px 16px;border-radius:12px;z-index:8;font-weight:900;font-size:15px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.45)}
   .tabelbak{overflow-x:auto;margin:0 -10px;padding:0 10px;-webkit-overflow-scrolling:touch}
   .tabelbak td.vak{position:sticky;left:0;background:var(--zee);z-index:1}
   .tabelbak tr>th:first-child{background:transparent}
@@ -174,7 +176,7 @@
 </div>
 <div class="scherm" id="scherm"><div class="blad" id="blad"></div></div>
 <div class="maker"><span class="ooi"><svg viewBox="2 12 90 114" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M44 122 L58 122 M51 122 L51 74 C41 74 35 66 39 58 C45 47 64 48 86 62 C70 67 54 65 47 55 C40 45 34 36 36 26 C38 17 47 18 47 24 C47 29 40 29 38 24" stroke="currentColor" stroke-width="5"/><path d="M66 54 C74 56 80 59 86 62" stroke="#2f8f46" stroke-width="6"/><path d="M38 24 L6 32" stroke="#f5c518" stroke-width="5.5"/><circle cx="42.6" cy="22.4" r="2.2" fill="currentColor"/></svg></span>Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a></div>
-<div class="versie" id="versie">versie 2026-12-21j · actie 253</div>
+<div class="versie" id="versie">versie 2026-12-21k · actie 253</div>
 
 <script>
 "use strict";
@@ -229,10 +231,11 @@ function maakSupabase(){
   };
   return {
     laad: () => rpc('yahtzee_laad'),
-    meedoen: (naam, aantal) => rpc('yahtzee_meedoen', aantal ? {p_naam: naam, p_aantal: aantal} : {p_naam: naam}),
+    meedoen: (naam, aantal) => rpc('yahtzee_meedoen', aantal ? {p_naam: naam, p_aantal: aantal, p_toestel: TOESTEL} : {p_naam: naam, p_toestel: TOESTEL}),
+    loskoppelen: naam => rpc('yahtzee_loskoppelen', {p_naam: naam, p_toestel: TOESTEL}),
     aantal: n => rpc('yahtzee_aantal', {p_aantal: n}),
-    vul: (naam, vak, score) => rpc('yahtzee_vul', {p_naam: naam, p_vak: vak, p_score: score}),
-    stop: () => rpc('yahtzee_stop'),
+    vul: (naam, vak, score) => rpc('yahtzee_vul', {p_naam: naam, p_vak: vak, p_score: score, p_toestel: TOESTEL}),
+    stop: () => rpc('yahtzee_stop', {p_toestel: TOESTEL}),
     galerij: () => rpc('yahtzee_galerij'),
     luister(){},   // geen live-kanaal nodig: de pagina kijkt elke 2 seconden even
   };
@@ -245,7 +248,7 @@ function maakProef(){
   return {
     async laad(){ return lees(); },
     async meedoen(naam, aantal){
-      const s = lees() || {spelers: [], aantal: Math.min(10, Math.max(2, aantal || 10))};
+      const s = lees() || {spelers: [], aantal: Math.min(10, Math.max(2, aantal || 10)), starter: naam};
       if (!s.spelers.some(p => p.naam.toLowerCase() === naam.toLowerCase())) {
         if (s.spelers.length >= (s.aantal || 10)) throw new Error('potje is vol');
         s.spelers.push({naam, scores: {}});
@@ -276,9 +279,22 @@ function maakProef(){
     },
     async galerij(){ return JSON.parse(localStorage.getItem(SLEUTEL + '_galerij') || '[]'); },
     async stop(){ schrijf(null); },
+    async loskoppelen(){ return lees(); },
     luister(bijWijziging, bijStatus){ if (kanaal) kanaal.onmessage = bijWijziging; bijStatus(true); },
   };
 }
+// Elke telefoon z'n eigen willekeurige sleutel: zo hoort een kaart bij één telefoon
+let TOESTEL = '';
+try { TOESTEL = localStorage.getItem('yahtzee_toestel') || ''; } catch(e) {}
+if (!TOESTEL) {
+  TOESTEL = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
+  try { localStorage.setItem('yahtzee_toestel', TOESTEL); } catch(e) {}
+}
+let mijn = [];
+try { mijn = JSON.parse(localStorage.getItem('yahtzee_mijn') || '[]'); } catch(e) {}
+const isMijn = n => mijn.some(m => m.toLowerCase() === String(n).toLowerCase());
+function zetMijn(lijst){ mijn = lijst; try { localStorage.setItem('yahtzee_mijn', JSON.stringify(mijn)); } catch(e) {} }
+function maakMijn(n){ if (!isMijn(n)) zetMijn([...mijn, n]); }
 const api = PROEF ? maakProef() : maakSupabase();
 
 // ---------- Toestand ----------
@@ -313,7 +329,8 @@ const el = (tag, attrs, ...kids) => {
 const vakNaam = id => (id === 'extra' ? 'Nóg \'n keâh vèf' : [...BOVEN, ...ONDER].find(v => v.id === id).naam);
 
 function bewaarNaam(n){ ikBen = n; try { localStorage.setItem(NAAM_SLEUTEL, n); sessionStorage.setItem(NAAM_SLEUTEL, n); } catch(e) {} }
-function speeltMee(){ return stand && stand.spelers.some(p => p.naam.toLowerCase() === ikBen.toLowerCase()); }
+function speeltMee(){ return !!stand && isMijn(ikBen) && stand.spelers.some(p => p.naam.toLowerCase() === ikBen.toLowerCase()); }
+const benStarter = () => !!stand && !!stand.starter && isMijn(stand.starter);
 
 async function laad(){
   if (geenToegang) { geladen = true; teken(); return; }
@@ -365,7 +382,7 @@ async function doe(taak){
   finally { bezig = false; }
 }
 function vertaal(m){
-  return ({'potje is begonnen':'Te laat, jochie! Dit potje is al begonne.', 'potje is vol':'Vol is vol! Tik op "Plek d\'rbij" of pas het aantal spelâhs aan.', 'geen potje':'Dit potje is net gestopt.', 'speler niet gevonden':'Die spelâh zit nie (meâh) in het potje.', 'ongeldige score':'Die scoâh ken nie in dit vak, sjoemelaâh!'})[m] || 'D\'r ging iets mis. Nog \'n keâh probere?';
+  return ({'potje is begonnen':'Te laat, jochie! Dit potje is al begonne.', 'potje is vol':'Vol is vol! Tik op "Plek d\'rbij" of pas het aantal spelâhs aan.', 'geen potje':'Dit potje is net gestopt.', 'niet jouw kaart':'Da\'s nie jouw kaart, afblèfe!', 'naam is bezet':'Die naam hoort al bè een andâh telefoon. Vraag wie het potje begon om \'m los te koppele.', 'alleen de starter':'Alleen wie het potje begon ken dat.', 'speler niet gevonden':'Die spelâh zit nie (meâh) in het potje.', 'ongeldige score':'Die scoâh ken nie in dit vak, sjoemelaâh!'})[m] || 'D\'r ging iets mis. Nog \'n keâh probere?';
 }
 let meldingTekst = '';
 function toonMelding(t){ meldingTekst = t; teken(); setTimeout(() => { if (meldingTekst === t) { meldingTekst = ''; teken(); } }, 4000); }
@@ -378,13 +395,15 @@ function teken(){
   const app = $('app'); app.replaceChildren();
   document.body.classList.toggle('welkom', !geladen || geenToegang || !stand || !speeltMee());
   $('onder').hidden = !(stand && speeltMee());
+  if (stand) $('stopKnop').hidden = !(benStarter() || stand.klaar || !stand.starter);
+  if (!stand && mijn.length) zetMijn([]);   // potje weg = niks meer van mij
   if (!geladen) { app.append(el('div', {class:'kaart'}, el('p', {}, 'Effe lade…'))); return; }
   if (geenToegang) { $('onder').hidden = true; zetLive(false, 'code nodig'); return app.append(tekenCode()); }
   if (!stand) { app.append(tekenStart(true)); const g = tekenGalerij(); if (g) app.append(g); return; }
   if (!speeltMee()) { app.append(tekenStart(false)); const g = tekenGalerij(); if (g) app.append(g); return; }
   app.append(tekenTabel());
   app.append(el('div', {class:'laatst'}, laatst ? 'Net: ' + laatst : ''));
-  if (meldingTekst) app.append(el('div', {class:'melding', style:'text-align:center'}, meldingTekst));
+  if (meldingTekst) app.append(el('div', {class:'melding toast'}, meldingTekst));
   const g = tekenGalerij(); if (g) app.append(g);
   vierWinnaar();
 }
@@ -431,6 +450,7 @@ function tekenStart(leeg){
     doe(async () => {
       if (vol) await api.aantal(stand.spelers.length + 1);
       await api.meedoen(n, leeg ? startAantal : undefined);
+      maakMijn(n);
     });
   };
   invoer.addEventListener('keydown', e => { if (e.key === 'Enter') ga(); });
@@ -439,7 +459,7 @@ function tekenStart(leeg){
                      : `D\'r loopt een potje (${stand.spelers.length} van ${plekken()} spelâhs). Ben jè een van deze? Tik op je naam.`));
   if (!leeg) {
     const lijst = el('div', {class:'rij', style:'flex-direction:column'});
-    for (const p of stand.spelers) lijst.append(el('button', {class:'spelerknop', onclick: () => { bewaarNaam(p.naam); teken(); }}, 'Ik ben ' + p.naam));
+    for (const p of stand.spelers) lijst.append(el('button', {class:'spelerknop', onclick: () => doe(async () => { await api.meedoen(p.naam); maakMijn(p.naam); bewaarNaam(p.naam); })}, 'Ik ben ' + p.naam));
     if (begonnen()) {
       kaart.append(lijst, el('p', {style:'margin-top:16px'}, 'Nieuw aan tafel? Te laat, jochie! Dit potje is al bezig. Volgende keâh mag je mee.'));
       if (meldingTekst) kaart.append(el('div', {class:'melding'}, meldingTekst));
@@ -480,7 +500,7 @@ function tekenTabel(){
     spelers.forEach(p => {
       const s = p.scores[v.id];
       const kl = ['cel', s == null ? 'leeg' : (s === 0 ? 'nul' : ''), p.naam === ikBen ? 'ik' : '', isNieuw(p.naam, v.id) ? 'flits' : ''].join(' ');
-      tr.append(el('td', {class: kl, onclick: () => openKies(p.naam, v)}, s == null ? '' : (s === 0 ? '–' : s)));
+      tr.append(el('td', {class: kl + (isMijn(p.naam) ? '' : ' ander'), onclick: () => isMijn(p.naam) ? openKies(p.naam, v) : nietJouw(p.naam)}, s == null ? '' : (s === 0 ? '–' : s)));
     });
     return leeg(tr);
   };
@@ -500,7 +520,7 @@ function tekenTabel(){
   const extra = el('tr', {}, el('td', {class:'vak'}, 'Nóg \'n keâh vèf', el('small', {}, ' ×100')));
   spelers.forEach(p => {
     const s = p.scores.extra || 0;
-    extra.append(el('td', {class:'cel ' + (s ? '' : 'nul') + (p.naam === ikBen ? ' ik' : '') + (isNieuw(p.naam, 'extra') ? ' flits' : ''), onclick: () => openExtra(p.naam)}, s ? '+' + s * 100 : '–'));
+    extra.append(el('td', {class:'cel ' + (s ? '' : 'nul') + (p.naam === ikBen ? ' ik' : '') + (isNieuw(p.naam, 'extra') ? ' flits' : ''), onclick: () => isMijn(p.naam) ? openExtra(p.naam) : nietJouw(p.naam)}, s ? '+' + s * 100 : '–'));
   });
   body.append(leeg(extra));
   body.append(somRij('Onder', u => [u.onder + u.extra]));
@@ -570,6 +590,8 @@ const Feest = (() => {
   return {confetti, knal};
 })();
 
+function nietJouw(naam){ toonMelding(`Da's de kaart van ${naam}. Afblèfe!`); }
+
 // ---------- Kiesvel ----------
 function sluitKies(){ $('scherm').classList.remove('open'); }
 $('scherm').addEventListener('click', e => { if (e.target === $('scherm')) sluitKies(); });
@@ -621,10 +643,17 @@ function openExtra(naam){
 
 // ---------- Knoppen onderin ----------
 $('spelersKnop').addEventListener('click', () => {
+  // Starter: iemand loskoppelen die op een andere telefoon verder wil (ook tijdens het spel)
+  const los = benStarter() && stand.spelers.length > 1 ? [
+    el('p', {class:'uitleg', style:'margin-top:20px'}, 'Wil iemand verdâh op een andâh telefoon? Koppel \'m los, dan ken ie z\'n naam opnieuw kieze.'),
+    el('div', {class:'rij', style:'flex-direction:column'}, ...stand.spelers.filter(p => p.naam !== stand.starter).map(p =>
+      el('button', {class:'licht', onclick: () => { sluitKies(); doe(async () => { await api.loskoppelen(p.naam); toonMelding(`${p.naam} is losgekoppeld.`); }); }}, `${p.naam} loskoppele`))),
+  ] : [];
   if (begonnen()) {
     $('blad').replaceChildren(el('h2', {}, 'Spelâhs'),
       el('p', {class:'uitleg'}, `Het potje is al begonne met ${stand.spelers.length} spelâhs. D\'r ken nu niemand meâh bij; volgende keâh weâh.`),
-      el('div', {class:'rij'}, el('button', {class:'licht', onclick: sluitKies}, 'Sluite')));
+      ...los,
+      el('div', {class:'rij', style:'margin-top:14px'}, el('button', {class:'licht', onclick: sluitKies}, 'Sluite')));
     $('scherm').classList.add('open'); return;
   }
   let n = plekken();
@@ -636,12 +665,13 @@ $('spelersKnop').addEventListener('click', () => {
     teller(Math.max(n, min), min, 10, w => n = w),
     el('div', {class:'rij'}, el('button', {class:'licht', onclick: sluitKies}, 'Laat maâh'),
       el('button', {onclick: () => { sluitKies(); doe(() => api.aantal(n)); }}, 'Opslaan')),
-    el('p', {class:'uitleg', style:'margin-top:20px'}, 'Speelt d\'r iemand mee zonder telefoon? Zet \'m d\'r hier bij; een ander tikt z\'n scoâhs in.'),
+    ...los,
+    el('p', {class:'uitleg', style:'margin-top:20px'}, 'Speelt d\'r iemand mee zonder telefoon? Zet \'m d\'r hier bij; dan tik jè z\'n scoâhs in.'),
     naam,
     el('div', {class:'rij'}, el('button', {class:'licht', onclick: () => {
       const v = naam.value.trim().slice(0, 20); if (!v) { naam.focus(); return; }
       sluitKies();
-      doe(async () => { if (stand.spelers.length >= plekken()) await api.aantal(stand.spelers.length + 1); await api.meedoen(v); });
+      doe(async () => { if (stand.spelers.length >= plekken()) await api.aantal(stand.spelers.length + 1); await api.meedoen(v); maakMijn(v); });
     }}, 'Spelâh toevoege')),
   );
   $('scherm').classList.add('open');
