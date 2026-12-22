@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SténuhSmeitûh · dobbele op z'n Haags</title>
-<meta name="description" content="Eén scoâhkaart voâh de hele tafel: iedereen tikt op z'n eige telefoon, de stand rekent ie zelf uit.">
+<meta name="description" content="Dobbele op z'n Haags, an tafel of op afstand: iedereen op z'n eige telefoon, de stand rekent ie zelf uit.">
 <meta property="og:title" content="SténuhSmeitûh · dobbele op z'n Haags">
 <meta property="og:description" content="Tik op de link, vul je naam in en doe mee. De scoâh rekent ie zelf uit, dus niemand kan sjoemele.">
 <meta property="og:image" content="https://www.haagsesneek.nl/stenuhsmeituh/og.png?v=6">
@@ -157,6 +157,50 @@
     background:linear-gradient(180deg,rgba(15,38,45,0) 40%,rgba(15,38,45,.85) 85%,#16323b 100%),url("../skyline.jpg") center 44% / cover no-repeat}
   body.welkom .foto{display:block}
   .sticker{position:absolute;top:-12px;right:10px;background:var(--rood);color:#fff;font-size:12px;font-weight:900;padding:3px 9px;border-radius:8px;transform:rotate(7deg);box-shadow:0 3px 8px rgba(0,0,0,.35)}
+  /* ===== Actie 253.2: bordjes met eigen code + 3D-stenen ===== */
+  .bordkop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:14px}
+  .bordkop button{font-size:14px;padding:8px 12px}
+  .bordkop b{color:var(--geel);letter-spacing:2px;font-size:16px}
+  .soort{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 14px}
+  .soort button{background:rgba(15,38,45,.6);color:var(--tekst);border:2px solid var(--zacht);border-bottom-width:2px;padding:12px 8px;line-height:1.2}
+  .soort button small{display:block;font-weight:600;font-size:12px;opacity:.8;margin-top:3px}
+  .soort button[aria-pressed=true]{border-color:var(--geel);box-shadow:0 0 0 2px var(--geel);background:rgba(47,143,70,.35)}
+  .potje{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:8px;background:rgba(15,38,45,.6);color:var(--tekst);border:2px solid var(--zacht);border-bottom-width:2px;text-align:left}
+  .potje span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .potje small{display:block;font-weight:600;font-size:12px;opacity:.8}
+  .potje.beurt{border-color:var(--geel)}
+  .potje em{flex:none;font-style:normal;font-size:12px;background:var(--geel);color:#1b2a1f;border-radius:7px;padding:3px 8px}
+  .tafel{display:none;position:sticky;top:0;z-index:4;max-width:560px;margin:10px auto 0;padding:10px 10px 12px;border-radius:16px;border:2px solid rgba(245,197,24,.55);
+    background:radial-gradient(circle at 50% 30%,#2f8f46,#1c5f30 75%);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  .tafel.aan{display:block}
+  .tafel .wie{text-align:center;font-weight:900;font-size:15px;color:#fff;min-height:21px}
+  .stenen{display:flex;justify-content:center;gap:clamp(18px,6vw,30px);padding:26px 0 6px;--maat:clamp(38px,11vw,50px)}
+  .steenvak{background:none;border:0;padding:0;width:var(--maat);display:block;border-radius:12px;perspective:600px}
+  .steenvak:active{transform:none;border:0}
+  .steenvak:focus-visible{outline:3px solid #fff;outline-offset:6px}
+  .steenvak:disabled{opacity:1;cursor:default}
+  .steen{position:relative;display:block;width:var(--maat);height:var(--maat);transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.2,.75,.25,1)}
+  .zij{position:absolute;inset:0;border-radius:20%;background:linear-gradient(145deg,#fffdf4,#e9dfc3);box-shadow:inset 0 0 0 1px rgba(120,100,50,.25),inset 0 -4px 8px rgba(120,100,50,.22);
+    display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:15%;backface-visibility:hidden}
+  .kern{position:absolute;inset:5%;background:#e3d8b8;border-radius:12%}
+  .zij i{place-self:center;width:74%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2d5966,#0f262d)}
+  .zij.een{display:block;padding:9%}
+  .zij.een svg{width:100%;height:100%;display:block;color:#16323b}
+  .steenvak::after{content:"";display:block;height:20px;margin-top:9px;font-size:12px;font-weight:900;line-height:20px;text-align:center;border-radius:7px;color:transparent}
+  .steenvak.vast::after{content:"vast";background:var(--geel);color:#1b2a1f}
+  .steenvak.vast .zij{background:linear-gradient(145deg,#fff3b8,#f5c518)}
+  .steenvak.vast .kern{background:#d9ab10}
+  .stenen.leeg{opacity:.45}
+  .stenen.schud .steenvak:not(.vast){animation:hop 1.1s ease-out}
+  @keyframes hop{0%{transform:translateY(0)}30%{transform:translateY(-16px)}60%{transform:translateY(0)}75%{transform:translateY(-5px)}100%{transform:translateY(0)}}
+  .tafel .gooi[hidden]{display:none}
+  .winnaar .ooi{display:block}
+  .tafel .gooi{width:100%;margin-top:4px}
+  .tafel .tip{text-align:center;font-size:13px;color:#e8f5ea;margin-top:8px;min-height:18px}
+  td.cel.mag{color:#8fe0a4;font-weight:800;background:rgba(47,143,70,.3);box-shadow:inset 0 0 0 1px rgba(143,224,164,.45)}
+  td.cel.mag.niks{color:#8aa7b0;font-weight:600}
+  th.naam.zet{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+  @media (prefers-reduced-motion:reduce){.steen{transition:none}.stenen.schud .steenvak:not(.vast){animation:none}}
 </style>
 </head>
 <body>
@@ -165,6 +209,12 @@
   <span class="live" id="live"><i></i><span id="liveTekst">effe verbinde…</span></span>
 </div>
 <div class="foto" aria-hidden="true"></div>
+<section class="tafel" id="tafel" aria-label="Dobbelstenen">
+  <div class="wie" id="wie" aria-live="polite"></div>
+  <div class="stenen" id="stenen"></div>
+  <button class="gooi" id="gooiKnop">Smèt ze!</button>
+  <div class="tip" id="tip"></div>
+</section>
 <main id="app"></main>
 <canvas id="feest"></canvas>
 <div class="onder" id="onder" hidden>
@@ -176,22 +226,22 @@
 </div>
 <div class="scherm" id="scherm"><div class="blad" id="blad"></div></div>
 <div class="maker"><span class="ooi"><svg viewBox="2 12 90 114" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M44 122 L58 122 M51 122 L51 74 C41 74 35 66 39 58 C45 47 64 48 86 62 C70 67 54 65 47 55 C40 45 34 36 36 26 C38 17 47 18 47 24 C47 29 40 29 38 24" stroke="currentColor" stroke-width="5"/><path d="M66 54 C74 56 80 59 86 62" stroke="#2f8f46" stroke-width="6"/><path d="M38 24 L6 32" stroke="#f5c518" stroke-width="5.5"/><circle cx="42.6" cy="22.4" r="2.2" fill="currentColor"/></svg></span>Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a></div>
-<div class="versie" id="versie">versie 2026-12-21k · actie 253</div>
+<div class="versie" id="versie">versie 2026-12-22a · actie 253.2</div>
 
 <script>
 "use strict";
-// ====== Actie 253 · Yahtzee-scorebord ======
-// Eén actief potje in Supabase (tabel yahtzee_potje, SQL in de privé repo). Stoppen = potje weg.
-// Alleen met de code van 4 cijfers (die zeg je hardop aan tafel). De code wordt op de telefoon onthouden. Rem in Supabase: max 20 fout per 15 min.
-// Testen zonder Supabase: ?proef=1 (alles blijft in deze browser; open 2 tabbladen om "live" te zien).
+// ====== Actie 253 + 253.2 · SténuhSmeitûh ======
+// Elk potje is een bordje met een eigen code van 6 tekens; die staat achter het # in de link. SQL in de privé repo.
+// Echte stenen: je tikt zelf je scores in. Digitale stenen: de database gooit en rekent, om de beurt.
+// Een nieuw bordje starten kan alleen met de startcode van 4 cijfers (wordt op de telefoon onthouden).
 const SUPABASE_URL = 'https://bbmsggyqbhbcrziyblhr.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
-const PROEF = new URLSearchParams(location.search).has('proef');
 let CODE = '';
 try { CODE = localStorage.getItem('yahtzee_code') || ''; } catch(e) {}
-let geenToegang = !PROEF && !CODE;
-let codeMelding = '';
-function zetCode(c){ CODE = c; try { localStorage.setItem('yahtzee_code', c); } catch(e) {} }
+function zetCode(c){ CODE = c; try { if (c) localStorage.setItem('yahtzee_code', c); else localStorage.removeItem('yahtzee_code'); } catch(e) {} }
+const schoon = c => String(c || '').toUpperCase().replace(/[^2-9A-HJKMNP-Z]/g, '').slice(0, 6);
+const uitLink = () => { const c = schoon(location.hash.slice(1)); return c.length === 6 ? c : ''; };
+let BORD = uitLink();
 
 const BOVEN = [
   {id:'enen',   naam:'Enen',   oog:1}, {id:'tweeen', naam:'Tweeën', oog:2}, {id:'drieen', naam:'Drieën', oog:3},
@@ -219,70 +269,45 @@ function reken(scores){
   return {boven, bonus, nogBonus: Math.max(0, 63 - boven), onder, extra, totaal: boven + bonus + onder + extra, ingevuld};
 }
 
-// ---------- Verbinding: Supabase of proef ----------
-function maakSupabase(){
-  const kop = {apikey: SUPABASE_KEY, 'Content-Type': 'application/json'};
-  const rpc = async (naam, body) => {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${naam}`, {method:'POST', headers:kop, cache:'no-store', body: JSON.stringify({p_code: CODE, ...(body || {})})});
-    if (!r.ok) { let t = ''; try { t = (await r.json()).message || ''; } catch(e) {} throw new Error(t || 'fout ' + r.status); }
-    const uit = await r.json().catch(() => null);
-    if (uit && typeof uit === 'object' && uit.fout) throw new Error(uit.fout);
-    return uit;
-  };
-  return {
-    laad: () => rpc('yahtzee_laad'),
-    meedoen: (naam, aantal) => rpc('yahtzee_meedoen', aantal ? {p_naam: naam, p_aantal: aantal, p_toestel: TOESTEL} : {p_naam: naam, p_toestel: TOESTEL}),
-    loskoppelen: naam => rpc('yahtzee_loskoppelen', {p_naam: naam, p_toestel: TOESTEL}),
-    aantal: n => rpc('yahtzee_aantal', {p_aantal: n}),
-    vul: (naam, vak, score) => rpc('yahtzee_vul', {p_naam: naam, p_vak: vak, p_score: score, p_toestel: TOESTEL}),
-    stop: () => rpc('yahtzee_stop', {p_toestel: TOESTEL}),
-    galerij: () => rpc('yahtzee_galerij'),
-    luister(){},   // geen live-kanaal nodig: de pagina kijkt elke 2 seconden even
-  };
+// Wat leveren deze stenen op? Zelfde regels als smeit_punten in de database; hier alleen om het te laten zien.
+function punten(vak, st, scores){
+  const per = [0, 0, 0, 0, 0, 0]; st.forEach(n => per[n - 1]++);
+  const som = st.reduce((a, b) => a + b, 0), meest = Math.max(...per);
+  const b = BOVEN.find(v => v.id === vak); if (b) return b.oog * per[b.oog - 1];
+  const joker = meest === 5 && scores.yahtzee != null && scores[BOVEN[st[0] - 1].id] != null;
+  const rij = per.map(n => n ? '1' : '0').join('');
+  switch (vak) {
+    case 'drie': return meest >= 3 ? som : 0;
+    case 'carre': return meest >= 4 ? som : 0;
+    case 'fullhouse': return joker || (per.includes(3) && per.includes(2)) ? 25 : 0;
+    case 'kleine': return joker || rij.includes('1111') ? 30 : 0;
+    case 'grote': return joker || rij.includes('11111') ? 40 : 0;
+    case 'yahtzee': return meest === 5 ? 50 : 0;
+    default: return som;
+  }
 }
-function maakProef(){
-  const SLEUTEL = 'yahtzee_proef';
-  const kanaal = 'BroadcastChannel' in window ? new BroadcastChannel(SLEUTEL) : null;
-  const lees = () => { try { return JSON.parse(localStorage.getItem(SLEUTEL)); } catch(e) { return null; } };
-  const schrijf = s => { if (s) localStorage.setItem(SLEUTEL, JSON.stringify(s)); else localStorage.removeItem(SLEUTEL); if (kanaal) kanaal.postMessage(1); };
-  return {
-    async laad(){ return lees(); },
-    async meedoen(naam, aantal){
-      const s = lees() || {spelers: [], aantal: Math.min(10, Math.max(2, aantal || 10)), starter: naam};
-      if (!s.spelers.some(p => p.naam.toLowerCase() === naam.toLowerCase())) {
-        if (s.spelers.length >= (s.aantal || 10)) throw new Error('potje is vol');
-        s.spelers.push({naam, scores: {}});
-      }
-      schrijf(s);
-    },
-    async aantal(n){
-      const s = lees(); if (!s) throw new Error('geen potje');
-      s.aantal = Math.min(10, Math.max(2, s.spelers.length, n)); schrijf(s);
-    },
-    async vul(naam, vak, score){
-      const s = lees(); if (!s) throw new Error('geen potje');
-      const p = s.spelers.find(p => p.naam.toLowerCase() === naam.toLowerCase());
-      if (score == null) delete p.scores[vak]; else p.scores[vak] = score;
-      const vol = s.spelers.length >= 2 && s.spelers.every(p => reken(p.scores).ingevuld === ALLE_VAKKEN.length);
-      if (vol && !s.klaar) {
-        s.klaar = true;
-        const hoog = Math.max(...s.spelers.map(p => reken(p.scores).totaal));
-        const g = JSON.parse(localStorage.getItem(SLEUTEL + '_galerij') || '[]');
-        for (const w of s.spelers.filter(p => reken(p.scores).totaal === hoog)) {
-          const rij = g.find(x => x.naam.toLowerCase() === w.naam.toLowerCase());
-          if (rij) rij.keer++; else g.push({naam: w.naam, keer: 1});
-        }
-        g.sort((a, b) => b.keer - a.keer);
-        localStorage.setItem(SLEUTEL + '_galerij', JSON.stringify(g));
-      }
-      schrijf(s);
-    },
-    async galerij(){ return JSON.parse(localStorage.getItem(SLEUTEL + '_galerij') || '[]'); },
-    async stop(){ schrijf(null); },
-    async loskoppelen(){ return lees(); },
-    luister(bijWijziging, bijStatus){ if (kanaal) kanaal.onmessage = bijWijziging; bijStatus(true); },
-  };
+
+// ---------- Verbinding met Supabase ----------
+async function rpc(naam, body){
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/smeit_${naam}`, {method:'POST', headers:{apikey: SUPABASE_KEY, 'Content-Type': 'application/json'}, cache:'no-store', body: JSON.stringify({p_toestel: TOESTEL, ...body})});
+  if (!r.ok) { let t = ''; try { t = (await r.json()).message || ''; } catch(e) {} throw new Error(t || 'fout ' + r.status); }
+  const uit = await r.json().catch(() => null);
+  if (uit && typeof uit === 'object' && uit.fout) throw new Error(uit.fout);
+  return uit;
 }
+const api = {
+  start: (code, naam, aantal, soort) => rpc('start', {p_code: code, p_naam: naam, p_aantal: aantal, p_soort: soort}),
+  mijn: () => rpc('mijn'),
+  laad: () => rpc('laad', {p_bord: BORD}),
+  meedoen: naam => rpc('meedoen', {p_bord: BORD, p_naam: naam}),
+  aantal: n => rpc('aantal', {p_bord: BORD, p_aantal: n}),
+  gooi: (vast, nr) => rpc('gooi', {p_bord: BORD, p_vast: vast, p_nr: nr}),
+  vul: (naam, vak, score) => rpc('vul', {p_bord: BORD, p_naam: naam, p_vak: vak, p_score: score}),
+  stop: () => rpc('stop', {p_bord: BORD}),
+  loskoppelen: naam => rpc('loskoppelen', {p_bord: BORD, p_naam: naam}),
+  terug: code => rpc('terug', {p_bord: BORD, p_code: code}),
+  galerij: () => rpc('galerij', {p_bord: BORD}),
+};
 // Elke telefoon z'n eigen willekeurige sleutel: zo hoort een kaart bij één telefoon
 let TOESTEL = '';
 try { TOESTEL = localStorage.getItem('yahtzee_toestel') || ''; } catch(e) {}
@@ -290,26 +315,23 @@ if (!TOESTEL) {
   TOESTEL = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
   try { localStorage.setItem('yahtzee_toestel', TOESTEL); } catch(e) {}
 }
-let mijn = [];
-try { mijn = JSON.parse(localStorage.getItem('yahtzee_mijn') || '[]'); } catch(e) {}
-const isMijn = n => mijn.some(m => m.toLowerCase() === String(n).toLowerCase());
-function zetMijn(lijst){ mijn = lijst; try { localStorage.setItem('yahtzee_mijn', JSON.stringify(mijn)); } catch(e) {} }
-function maakMijn(n){ if (!isMijn(n)) zetMijn([...mijn, n]); }
-const api = PROEF ? maakProef() : maakSupabase();
+const isMijn = n => !!stand && (stand.mijn || []).some(m => m.toLowerCase() === String(n).toLowerCase());   // de database zegt welke kaarten van deze telefoon zijn
 
 // ---------- Toestand ----------
-let stand = null;          // {spelers:[{naam, scores:{}}]} of null (geen potje)
+let stand = null;          // het bordje dat open staat: {code, soort, spelers:[{naam, scores:{}}], mijn, beurt, worp, vorig} of null
+let potjes = [];           // Mèn potjes: alle bordjes waar deze telefoon aan meedoet
+let bordFout = '';
 let geladen = false;
 let vorige = null;         // vorige stand, om te zien wat er net veranderd is
 let laatst = '';           // "Anna: Full house 25"
-const NAAM_SLEUTEL = 'yahtzee_naam' + (PROEF ? '_proef' : '');
+const NAAM_SLEUTEL = 'yahtzee_naam';
 let ikBen = sessionStorage.getItem(NAAM_SLEUTEL) || localStorage.getItem(NAAM_SLEUTEL) || '';
 let bezig = false;
 
 const $ = id => document.getElementById(id);
 let galerij = [];
 async function haalGalerij(){
-  if (geenToegang) return;
+  if (!stand || !speeltMee()) return;
   try { galerij = await api.galerij() || []; teken(); } catch(e) {}
 }
 function tekenGalerij(){
@@ -329,24 +351,41 @@ const el = (tag, attrs, ...kids) => {
 const vakNaam = id => (id === 'extra' ? 'Nóg \'n keâh vèf' : [...BOVEN, ...ONDER].find(v => v.id === id).naam);
 
 function bewaarNaam(n){ ikBen = n; try { localStorage.setItem(NAAM_SLEUTEL, n); sessionStorage.setItem(NAAM_SLEUTEL, n); } catch(e) {} }
-function speeltMee(){ return !!stand && isMijn(ikBen) && stand.spelers.some(p => p.naam.toLowerCase() === ikBen.toLowerCase()); }
-const benStarter = () => !!stand && !!stand.starter && isMijn(stand.starter);
+function speeltMee(){ return !!stand && (stand.mijn || []).length > 0; }
+const benStarter = () => !!stand && !!stand.ikStarter;
+const digitaal = () => !!stand && stand.soort === 'digitaal';
+const aanZet = () => digitaal() && stand.beurt != null ? stand.spelers[stand.beurt] || null : null;   // null = klaar, of wachten op een lege plek
+const ikAanZet = () => { const p = aanZet(); return !!p && isMijn(p.naam); };
 
+function naarBord(code){
+  BORD = code; stand = null; vorige = null; laatst = ''; bordFout = ''; geladen = false; galerij = []; vast = [false, false, false, false, false];
+  const doel = code ? '#' + code : '';
+  if (location.hash !== doel) history.pushState(null, '', location.pathname + location.search + doel);
+  scrollTo(0, 0); teken(); return laad();
+}
+for (const g of ['hashchange', 'popstate']) addEventListener(g, () => { const c = uitLink(); if (c !== BORD) naarBord(c); });
+
+let ronde = 0;   // antwoorden van een oude vraag (bord gewisseld, of net zelf iets gedaan) tellen niet meer
 async function laad(){
-  if (geenToegang) { geladen = true; teken(); return; }
+  const mijnRonde = ++ronde;
   try {
-    const nieuw = await api.laad();
-    zoekVerschil(stand, nieuw);
-    stand = nieuw; geladen = true;
-    zetLive(true, PROEF ? 'proef' : 'live');
-    teken();
+    const nieuw = BORD ? await api.laad() : await api.mijn();
+    if (mijnRonde !== ronde) return;
+    zetLive(true, 'live');
+    if (BORD) neemStand(nieuw); else { const zelfde = geladen && JSON.stringify(nieuw) === JSON.stringify(potjes); potjes = nieuw || []; geladen = true; if (!zelfde) teken(); }
   } catch(e) {
-    if (e.message === 'geen toegang' || e.message === 'even dicht') {
-      if (!geenToegang && e.message === 'geen toegang') codeMelding = 'De code is veranderd. Vraag effe de nieuwe.';
-      geenToegang = true; geladen = true; teken(); return;
-    }
+    if (mijnRonde !== ronde) return;
+    if (BORD && (e.message === 'geen bord' || e.message === 'even dicht')) { stand = null; bordFout = e.message; geladen = true; zetLive(true, 'live'); teken(); return; }
     zetLive(false, 'geen verbinding');
   }
+}
+function neemStand(nieuw){
+  if (geladen && stand && JSON.stringify(nieuw) === JSON.stringify(stand)) return;   // niks veranderd: niks opnieuw tekenen
+  const deedMee = speeltMee();
+  zoekVerschil(stand, nieuw);
+  stand = nieuw; geladen = true; bordFout = '';
+  if (speeltMee()) { if (!isMijn(ikBen)) ikBen = stand.mijn[0]; if (!deedMee) haalGalerij(); }
+  teken();
 }
 function zoekVerschil(oud, nieuw){
   vorige = oud;
@@ -365,7 +404,7 @@ function zoekVerschil(oud, nieuw){
     }
     if (!groot && reken(p.scores).bonus && !reken(o.scores).bonus) groot = {tekst:'BONUS!', sub:`+35 voâh ${p.naam}`};
   }
-  if (groot) Feest.knal(groot);
+  if (groot) { if (nieuw.soort === 'digitaal') setTimeout(() => Feest.knal(groot), 200); else Feest.knal(groot); }
   if (nieuw.klaar && !oud.klaar) haalGalerij();
 }
 function isNieuw(naam, vak){
@@ -376,31 +415,32 @@ function isNieuw(naam, vak){
 }
 
 async function doe(taak){
-  if (bezig) return; bezig = true;
-  try { await taak(); await laad(); }
-  catch(e) { if (e.message === 'geen toegang' || e.message === 'even dicht') geenToegang = true; else toonMelding(vertaal(e.message)); await laad(); }
-  finally { bezig = false; }
+  if (bezig) return; bezig = true; ronde++; meldingTekst = '';
+  try { const nieuw = await taak(); if (nieuw && nieuw.code && nieuw.code === BORD) neemStand(nieuw); else await laad(); }
+  catch(e) { toonMelding(vertaal(e.message)); await laad(); }
+  finally { bezig = false; tekenTafel(); }
 }
 function vertaal(m){
-  return ({'potje is begonnen':'Te laat, jochie! Dit potje is al begonne.', 'potje is vol':'Vol is vol! Tik op "Plek d\'rbij" of pas het aantal spelâhs aan.', 'geen potje':'Dit potje is net gestopt.', 'niet jouw kaart':'Da\'s nie jouw kaart, afblèfe!', 'naam is bezet':'Die naam hoort al bè een andâh telefoon. Vraag wie het potje begon om \'m los te koppele.', 'alleen de starter':'Alleen wie het potje begon ken dat.', 'speler niet gevonden':'Die spelâh zit nie (meâh) in het potje.', 'ongeldige score':'Die scoâh ken nie in dit vak, sjoemelaâh!'})[m] || 'D\'r ging iets mis. Nog \'n keâh probere?';
+  return ({'geen toegang':'Fout, sukkel! Die startcode klopt nie.', 'even dicht':'Te vaak fout gegokt. Wacht effe een kwartieâhtje.', 'geen bord':'Dit bordje bestaat nie (meâh).', 'niet jouw beurt':'Ho ho, jè bent nie an de beurt!', 'eerst gooien':'Eerst smète, dan pas invulle.', 'vak is vol':'Da vak heb je al gehad.', 'alles ligt vast':'Alles leg vast. Laat d\'r een los of kies een vak.', 'wacht op speler':'Effe wachte tot iedereen d\'r is.', 'te veel bordjes':'D\'r lope al te veel potjes. Stop d\'r eerst een.', 'potje is begonnen':'Te laat, jochie! Dit potje is al begonne.', 'potje is vol':'Vol is vol! Tik op "Plek d\'rbij" of pas het aantal spelâhs aan.', 'geen potje':'Dit potje is net gestopt.', 'niet jouw kaart':'Da\'s nie jouw kaart, afblèfe!', 'naam is bezet':'Die naam hoort al bè een andâh telefoon. Vraag wie het potje begon om \'m los te koppele.', 'alleen de starter':'Alleen wie het potje begon ken dat.', 'speler niet gevonden':'Die spelâh zit nie (meâh) in het potje.', 'ongeldige score':'Die scoâh ken nie in dit vak, sjoemelaâh!'})[m] || 'D\'r ging iets mis. Nog \'n keâh probere?';
 }
 let meldingTekst = '';
 function toonMelding(t){ meldingTekst = t; teken(); setTimeout(() => { if (meldingTekst === t) { meldingTekst = ''; teken(); } }, 4000); }
 
 // ---------- Tekenen ----------
 function teken(){
-  // Niet opnieuw tekenen terwijl iemand z'n naam aan het typen is (anders verdwijnt de tekst)
-  const a = document.activeElement;
-  if (a && a.tagName === 'INPUT' && geladen && !speeltMee()) return;
-  const app = $('app'); app.replaceChildren();
-  document.body.classList.toggle('welkom', !geladen || geenToegang || !stand || !speeltMee());
-  $('onder').hidden = !(stand && speeltMee());
-  if (stand) $('stopKnop').hidden = !(benStarter() || stand.klaar || !stand.starter);
-  if (!stand && mijn.length) zetMijn([]);   // potje weg = niks meer van mij
+  tekenTafel();
+  // Niet opnieuw tekenen terwijl iemand aan het typen is (anders verdwijnt de tekst)
+  const a = document.activeElement, app = $('app');
+  if (a && a.tagName === 'INPUT' && app.contains(a) && geladen && !speeltMee()) return;
+  app.replaceChildren();
+  document.body.classList.toggle('welkom', !speeltMee());
+  $('onder').hidden = !speeltMee();
   if (!geladen) { app.append(el('div', {class:'kaart'}, el('p', {}, 'Effe lade…'))); return; }
-  if (geenToegang) { $('onder').hidden = true; zetLive(false, 'code nodig'); return app.append(tekenCode()); }
-  if (!stand) { app.append(tekenStart(true)); const g = tekenGalerij(); if (g) app.append(g); return; }
-  if (!speeltMee()) { app.append(tekenStart(false)); const g = tekenGalerij(); if (g) app.append(g); return; }
+  if (!BORD) { app.append(tekenThuis()); return; }
+  if (!stand) { app.append(tekenGeenBord()); return; }
+  if (!speeltMee()) { app.append(tekenMeedoen()); return; }
+  $('stopKnop').hidden = !(benStarter() || stand.klaar);
+  app.append(el('div', {class:'bordkop'}, el('button', {class:'licht', onclick: () => naarBord('')}, '‹ Mèn potjes'), el('span', {}, 'Bordje ', el('b', {}, stand.code))));
   app.append(tekenTabel());
   app.append(el('div', {class:'laatst'}, laatst ? 'Net: ' + laatst : ''));
   if (meldingTekst) app.append(el('div', {class:'melding toast'}, meldingTekst));
@@ -408,29 +448,56 @@ function teken(){
   vierWinnaar();
 }
 
-function tekenCode(){
-  const invoer = el('input', {type:'text', inputmode:'numeric', pattern:'[0-9]*', maxlength:'8', placeholder:'Code', autocomplete:'off', enterkeyhint:'go', style:'font-size:28px;letter-spacing:8px;text-align:center'});
-  const melding = el('div', {class:'melding'}, codeMelding);
-  const ga = async () => {
-    const c = invoer.value.trim();
-    if (!c) { invoer.focus(); return; }
-    invoer.blur(); melding.textContent = 'Effe kèke…';
-    try {
-      const nieuw = await api_laad_met(c);
-      zetCode(c); geenToegang = false; codeMelding = ''; stand = nieuw; geladen = true; zetLive(true, 'live'); teken(); haalGalerij();
-    } catch(e) {
-      melding.textContent = e.message === 'even dicht' ? 'Te vaak fout gegokt. Wacht effe 15 minute.'
-                          : e.message === 'geen toegang' ? 'Fout, sukkel! Die code klopt nie.' : 'Geen verbinding. Nog \'n keâh probere?';
+// ---------- Startscherm: verder spelen, nieuw potje, of een code intikken ----------
+const codeVeld = () => el('input', {type:'text', inputmode:'numeric', pattern:'[0-9]*', maxlength:'8', placeholder:'Startcode', autocomplete:'off', 'aria-label':'Startcode'});
+let startSoort = 'echt';
+function tekenThuis(){
+  const frag = document.createDocumentFragment();
+  if (potjes.length) {
+    const k = el('div', {class:'kaart'}, el('span', {class:'sticker'}, 'Verdâh smète!'), el('p', {}, 'Mèn potjes. Tik d\'r een an en je gaat verdâh waâh je was.'));
+    for (const p of potjes) {
+      const wat = p.klaar ? 'klaâh' : p.soort === 'digitaal' ? (p.aanZet ? (p.ikAanZet ? 'jè bent an de beurt' : p.aanZet + ' is an de beurt') : 'wacht op spelâhs') : 'echte stene';
+      k.append(el('button', {class:'potje' + (p.ikAanZet ? ' beurt' : ''), onclick: () => naarBord(p.code)},
+        el('span', {}, p.namen.join(', '), el('small', {}, `${p.code} · ${wat}`)), p.ikAanZet ? el('em', {}, 'Jè bent!') : null));
     }
+    frag.append(k);
+  }
+  const naam = el('input', {type:'text', maxlength:'20', placeholder:'Je naam', autocomplete:'given-name', 'aria-label':'Je naam'});
+  naam.value = ikBen;
+  const knoppen = [['echt', 'Echte stene', 'an tafel, zelf de scoâh intikke'], ['digitaal', 'Digitale stene', 'ook op afstand, om de beurt']].map(([id, kop, uitleg]) => {
+    const b = el('button', {'aria-pressed': String(startSoort === id), onclick: () => { startSoort = id; knoppen.forEach(x => x.setAttribute('aria-pressed', String(x === b))); }}, kop, el('small', {}, uitleg));
+    return b;
+  });
+  const code = CODE ? null : codeVeld();
+  const start = () => {
+    const n = naam.value.trim().slice(0, 20), c = CODE || code.value.trim();
+    if (!n) return naam.focus();
+    if (!c) return code.focus();
+    document.activeElement.blur(); bewaarNaam(n);
+    doe(async () => {
+      try { const s = await api.start(c, n, startAantal, startSoort); zetCode(c); await naarBord(s.code); }
+      catch(e) { if (e.message === 'geen toegang') zetCode(''); throw e; }
+    });
   };
-  invoer.addEventListener('keydown', e => { if (e.key === 'Enter') ga(); });
-  return el('div', {class:'kaart'}, el('span', {class:'sticker'}, 'Vakantie-editie!'),
-    el('p', {}, 'Wat is de geheime code? Die hoâh je aan tafel.'),
-    invoer, el('div', {class:'rij'}, el('button', {onclick: ga}, 'Kom d\'r in!')), melding);
+  frag.append(el('div', {class:'kaart'}, potjes.length ? null : el('span', {class:'sticker'}, 'Vakantie-editie!'),
+    el('p', {style:'font-weight:900'}, 'Nieuw potje. Waâhmee smète we?'), el('div', {class:'soort'}, ...knoppen),
+    el('p', {style:'margin:0;text-align:center;font-weight:800'}, 'Met hoeveel man?'), teller(startAantal, 2, 10, w => startAantal = w),
+    naam, code ? el('p', {style:'margin:12px 0 6px;font-size:14px'}, 'De startcode (4 cèfers) heb je maâh één keâh nodig:') : null, code,
+    el('div', {class:'rij'}, el('button', {onclick: start}, 'Start \'t potje!')),
+    meldingTekst ? el('div', {class:'melding'}, meldingTekst) : null));
+  const bord = el('input', {type:'text', maxlength:'8', placeholder:'Bijv. K7M4XP', autocomplete:'off', autocapitalize:'characters', 'aria-label':'Code van het bordje'});
+  const open = () => { const c = schoon(bord.value); if (c.length !== 6) return bord.focus(); bord.blur(); naarBord(c); };
+  bord.addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
+  frag.append(el('div', {class:'kaart'}, el('p', {}, 'Heb je een code van een bordje gekrege?'), bord, el('div', {class:'rij'}, el('button', {class:'licht', onclick: open}, 'Naâh dat bordje'))));
+  return frag;
 }
-async function api_laad_met(c){ const oud = CODE; CODE = c; try { return await api.laad(); } finally { CODE = oud; } }
+function tekenGeenBord(){
+  return el('div', {class:'kaart'},
+    el('p', {}, bordFout === 'even dicht' ? 'D\'r is te vaak een foute code geprobeerd. Wacht effe een kwartieâhtje.' : `Bordje ${BORD} bestaat nie (meâh). Gestopt, 30 dage nie gespeeld, of een tikfout in de code.`),
+    el('div', {class:'rij'}, el('button', {onclick: () => naarBord('')}, 'Naâh \'t begin')));
+}
 
-let startAantal = 3;
+let startAantal = 2;
 // Begonnen = iemand vult z'n 2e vak in (de eerste gooit weer): dan kan er niemand meer bij
 const begonnen = () => !!stand && stand.spelers.some(p => ALLE_VAKKEN.filter(v => p.scores[v] != null).length >= 2);
 const plekken = () => stand ? (begonnen() ? stand.spelers.length : (stand.aantal || stand.spelers.length)) : 0;
@@ -439,39 +506,98 @@ function teller(waarde, min, max, bijZet){
   const zet = d => { waarde = Math.min(max, Math.max(min, waarde + d)); getal.textContent = waarde; bijZet(waarde); };
   return el('div', {class:'aantal'}, el('button', {class:'licht', onclick: () => zet(-1)}, '−'), getal, el('button', {class:'licht', onclick: () => zet(1)}, '+'));
 }
-function tekenStart(leeg){
-  const invoer = el('input', {type:'text', maxlength:'20', placeholder:'Je naam', autocomplete:'given-name', enterkeyhint:'go'});
-  if (ikBen) invoer.value = ikBen;
-  const vol = !leeg && stand.spelers.length >= plekken();
+function tekenMeedoen(){
+  const invoer = el('input', {type:'text', maxlength:'20', placeholder:'Je naam', autocomplete:'given-name', enterkeyhint:'go', 'aria-label':'Je naam'});
+  if (ikBen && !stand.spelers.some(p => p.naam.toLowerCase() === ikBen.toLowerCase())) invoer.value = ikBen;
+  const vol = stand.spelers.length >= plekken();
   const ga = () => {
     const n = invoer.value.trim().slice(0, 20);
     if (!n) { invoer.focus(); return; }
     invoer.blur(); bewaarNaam(n);
-    doe(async () => {
-      if (vol) await api.aantal(stand.spelers.length + 1);
-      await api.meedoen(n, leeg ? startAantal : undefined);
-      maakMijn(n);
-    });
+    doe(async () => { if (vol) await api.aantal(stand.spelers.length + 1); return api.meedoen(n); });
   };
   invoer.addEventListener('keydown', e => { if (e.key === 'Enter') ga(); });
-  const kaart = el('div', {class:'kaart'}, el('span', {class:'sticker'}, leeg ? 'Vakantie-editie!' : 'Kom op, gooi!'),
-    el('p', {}, leeg ? 'D\'r loopt nog geen potje. Vul je naam in en begin d\'r een. De rest opent dezelfde link en doet mee.'
-                     : `D\'r loopt een potje (${stand.spelers.length} van ${plekken()} spelâhs). Ben jè een van deze? Tik op je naam.`));
-  if (!leeg) {
-    const lijst = el('div', {class:'rij', style:'flex-direction:column'});
-    for (const p of stand.spelers) lijst.append(el('button', {class:'spelerknop', onclick: () => doe(async () => { await api.meedoen(p.naam); maakMijn(p.naam); bewaarNaam(p.naam); })}, 'Ik ben ' + p.naam));
-    if (begonnen()) {
-      kaart.append(lijst, el('p', {style:'margin-top:16px'}, 'Nieuw aan tafel? Te laat, jochie! Dit potje is al bezig. Volgende keâh mag je mee.'));
-      if (meldingTekst) kaart.append(el('div', {class:'melding'}, meldingTekst));
-      return kaart;
-    }
-    kaart.append(lijst, el('p', {style:'margin-top:16px'}, vol ? `Alle ${plekken()} plekke zèn bezet. Nieuw aan tafel? Vul je naam in, dan komt d\'r een plek bij:` : 'Nieuw aan tafel? Vul je naam in:'));
-  }
-  if (leeg) kaart.append(el('p', {style:'margin:16px 0 0;text-align:center;font-weight:800'}, 'Met hoeveel man?'), teller(startAantal, 2, 10, w => startAantal = w));
-  kaart.append(invoer, el('div', {class:'rij'}, el('button', {onclick: ga}, leeg ? 'Start \'t potje!' : (vol ? 'Plek d\'rbij en meedoen' : 'Ik doe mee!'))));
+  const kaart = el('div', {class:'kaart'}, el('span', {class:'sticker'}, 'Kom op, smète!'),
+    el('p', {}, `Bordje ${stand.code}, met ${digitaal() ? 'digitale' : 'echte'} stene (${stand.spelers.length} van ${plekken()} spelâhs).`));
+  if (!begonnen()) kaart.append(el('p', {style:'font-weight:900'}, vol ? 'Alle plekke zèn bezet. Toch meedoen? Dan komt d\'r een plek bij:' : 'Vul je naam in en doe mee:'),
+    invoer, el('div', {class:'rij'}, el('button', {onclick: ga}, vol ? 'Plek d\'rbij en meedoen' : 'Ik doe mee!')));
+  else kaart.append(el('p', {}, 'Dit potje is al bezig, dus d\'r ken niemand meâh bij.'));
+  kaart.append(el('p', {style:'margin:20px 0 0;font-size:14px'}, 'Deed je al mee, maâh op een andâh telefoon? Laat de starter je loskoppele en tik dan op je naam.'));
+  const lijst = el('div', {class:'rij', style:'flex-direction:column'});
+  for (const p of stand.spelers) lijst.append(el('button', {class:'spelerknop', onclick: () => p.naam === stand.starter ? starterTerug() : doe(() => { bewaarNaam(p.naam); return api.meedoen(p.naam); })}, 'Ik ben ' + p.naam));
+  kaart.append(lijst);
   if (meldingTekst) kaart.append(el('div', {class:'melding'}, meldingTekst));
+  kaart.append(el('div', {class:'rij'}, el('button', {class:'licht', onclick: () => naarBord('')}, '‹ Naâh \'t begin')));
   return kaart;
 }
+// De starter op een nieuwe telefoon: plek terugpakken met de startcode
+function starterTerug(){
+  const code = codeVeld();
+  $('blad').replaceChildren(el('h2', {}, `Ben jè ${stand.starter}?`),
+    el('p', {class:'uitleg'}, 'Jè heb dit potje gestart. Vul de startcode in, dan speel je op deze telefoon verdâh.'), code,
+    el('div', {class:'rij', style:'margin-top:14px'}, el('button', {class:'licht', onclick: sluitKies}, 'Laat maâh'),
+      el('button', {onclick: () => { const c = code.value.trim(); if (!c) return code.focus(); sluitKies(); doe(() => { bewaarNaam(stand.starter); return api.terug(c); }); }}, 'Dat ben ik!')));
+  $('scherm').classList.add('open');
+}
+
+// ---------- De tafel met 3D-stenen (alleen bij digitaal) ----------
+let vast = [false, false, false, false, false];
+let toonWorp = '';   // welke worp er nu op tafel ligt
+const PIPS = {2:[1,9], 3:[1,5,9], 4:[1,3,7,9], 5:[1,3,5,7,9], 6:[1,3,4,6,7,9]};
+// Waar zit elk getal op de steen, en hoe moet de steen draaien om dat getal naar voren te halen (tegenover elkaar = samen 7)
+const ZIJ = {1:'rotateY(0deg)', 6:'rotateY(180deg)', 3:'rotateY(90deg)', 4:'rotateY(-90deg)', 2:'rotateX(90deg)', 5:'rotateX(-90deg)'};
+const DRAAI = {1:[0,0], 6:[0,180], 3:[0,-90], 4:[0,90], 2:[-90,0], 5:[90,0]};
+const stenen = [0,1,2,3,4].map(i => {
+  const steen = el('span', {class:'steen'});
+  for (const as of ['', 'rotateX(90deg)', 'rotateY(90deg)']) steen.append(el('span', {class:'kern', style:'transform:' + (as || 'none')}));
+  for (let n = 1; n <= 6; n++) {
+    const z = el('span', {class:'zij' + (n === 1 ? ' een' : ''), style:`transform:${ZIJ[n]} translateZ(calc(var(--maat) / 2))`});
+    if (n === 1) z.append(document.querySelector('.ooi svg').cloneNode(true));   // de 1 is de ooievaar
+    else for (const p of PIPS[n]) z.append(el('i', {style:`grid-area:${Math.ceil(p / 3)} / ${(p - 1) % 3 + 1}`}));
+    steen.append(z);
+  }
+  const knop = el('button', {class:'steenvak', onclick: () => { if (!magKiezen()) return; vast[i] = !vast[i]; tekenTafel(); }}, steen);
+  $('stenen').append(knop);
+  return {knop, steen, x:0, y:0};
+});
+const magKiezen = () => ikAanZet() && !!stand.worp && stand.worp.nr < 3 && !bezig;
+function legNeer(i, n, rollen){
+  const s = stenen[i], [x, y] = DRAAI[n], rond = (oud, doel, extra) => { let d = doel; while (d < oud + extra) d += 360; return d; };
+  if (rollen) { s.x = rond(s.x, x, 360 + i * 40); s.y = rond(s.y, y, 360); } else { s.x = rond(s.x, x, 0); s.y = rond(s.y, y, 0); }
+  // Eerst iets kantelen (zo zie je dat ie 3D is), dan draaien
+  s.steen.style.transform = `rotateX(-20deg) rotateY(${i < 2 ? 22 : i > 2 ? -22 : 16}deg) rotateX(${s.x}deg) rotateY(${s.y}deg)`;
+}
+function tekenTafel(){
+  const aan = digitaal() && speeltMee() && !stand.klaar;
+  $('tafel').classList.toggle('aan', aan);
+  if (!aan) { toonWorp = ''; return; }
+  const p = aanZet(), ik = ikAanZet(), w = stand.worp, oud = !w && stand.vorig;
+  const ligt = w ? w.stenen : oud ? stand.vorig.stenen : [1, 1, 1, 1, 1];
+  const sleutel = w ? `${stand.code}:${stand.beurt}:${reken(p.scores).ingevuld}:${w.nr}` : 'rust:' + ligt.join('');
+  if (sleutel !== toonWorp) {
+    const rollen = !!w && toonWorp !== '';
+    vast = w && w.nr < 3 ? [...w.vast] : [false, false, false, false, false];
+    ligt.forEach((n, i) => { if (!(rollen && w.nr > 1 && w.vast[i])) legNeer(i, n, rollen); });
+    if (rollen) { const b = $('stenen'); b.classList.remove('schud'); void b.offsetWidth; b.classList.add('schud'); }
+    toonWorp = sleutel;
+  }
+  $('stenen').classList.toggle('leeg', !w);
+  const toonVast = w ? (ik ? vast : w.vast) : [];
+  stenen.forEach((s, i) => {
+    s.knop.classList.toggle('vast', !!toonVast[i]); s.knop.disabled = !magKiezen();
+    s.knop.setAttribute('aria-pressed', String(!!toonVast[i]));
+    s.knop.setAttribute('aria-label', `Steen ${i + 1}: ${ligt[i] === 1 ? '1, de ooievaar' : ligt[i]}`);
+  });
+  const nr = w ? w.nr : 0;
+  $('wie').textContent = !p ? 'Effe wachte tot iedereen d\'r is…' : ik ? ((stand.mijn.length > 1 ? p.naam : 'Jè') + ' bent an de beurt!').replace(p.naam + ' bent', p.naam + ' is') : `${p.naam} is an de beurt` + (nr ? ` · worp ${nr} van 3` : '');
+  $('gooiKnop').hidden = !ik || nr >= 3;
+  $('gooiKnop').disabled = bezig || (nr > 0 && vast.every(Boolean));
+  $('gooiKnop').textContent = nr ? `${vast.some(Boolean) ? 'Smèt de rest' : 'Smèt alles opnieuw'}! (${nr} van 3 gehad)` : 'Smèt ze!';
+  $('tip').textContent = !p ? 'Tik op Dele en stuâh de link, of pas bè Spelâhs het aantal an.'
+    : ik ? (nr === 0 ? (oud ? `${stand.vorig.naam} had ${vakNaam(stand.vorig.vak)}: ${stand.vorig.score}` : '') : nr < 3 ? 'Tevreden? Kies een groen vak. Iets beware? Tik die steen an.' : 'Klaâh met smète. Kies een groen vak.')
+    : (oud ? `${stand.vorig.naam} had ${vakNaam(stand.vorig.vak)}: ${stand.vorig.score}` : '');
+}
+$('gooiKnop').addEventListener('click', () => { const nr = stand.worp ? stand.worp.nr : 0; doe(() => api.gooi(vast, nr)); $('gooiKnop').disabled = true; });
 
 function tekenTabel(){
   const spelers = stand.spelers;
@@ -489,7 +615,7 @@ function tekenTabel(){
   const leeg = (tr, tag) => { for (let i = 0; i < open; i++) tr.append(el(tag || 'td', {class:'open' + (tag ? ' naam' : '')}, tag ? 'open' : '')); return tr; };
   const tabel = el('table', {class: spelers.length + open > 4 ? 'veel' : ''});
   const kop = el('tr', {}, el('th', {}));
-  spelers.forEach(p => kop.append(el('th', {class:'naam' + (p.naam === ikBen ? ' ik' : '')}, p.naam)));
+  spelers.forEach(p => kop.append(el('th', {class:'naam' + (isMijn(p.naam) ? ' ik' : '') + (aanZet() === p ? ' zet' : '')}, p.naam)));
   leeg(kop, 'th');
   tabel.append(el('thead', {}, kop));
   const body = el('tbody');
@@ -499,8 +625,12 @@ function tekenTabel(){
     const tr = el('tr', {}, el('td', {class:'vak'}, v.naam, v.vast ? el('small', {}, ' ' + v.vast) : null));
     spelers.forEach(p => {
       const s = p.scores[v.id];
-      const kl = ['cel', s == null ? 'leeg' : (s === 0 ? 'nul' : ''), p.naam === ikBen ? 'ik' : '', isNieuw(p.naam, v.id) ? 'flits' : ''].join(' ');
-      tr.append(el('td', {class: kl + (isMijn(p.naam) ? '' : ' ander'), onclick: () => isMijn(p.naam) ? openKies(p.naam, v) : nietJouw(p.naam)}, s == null ? '' : (s === 0 ? '–' : s)));
+      if (s == null && aanZet() === p && isMijn(p.naam) && stand.worp) {   // digitaal: laat zien wat dit vak nu oplevert
+        const wat = punten(v.id, stand.worp.stenen, p.scores);
+        tr.append(el('td', {class:'cel ik mag' + (wat ? '' : ' niks'), onclick: () => openNeem(p.naam, v, wat)}, wat)); return;
+      }
+      const kl = ['cel', s == null ? 'leeg' : (s === 0 ? 'nul' : ''), isMijn(p.naam) ? 'ik' : '', isNieuw(p.naam, v.id) ? 'flits' : ''].join(' ');
+      tr.append(el('td', {class: kl + (isMijn(p.naam) ? '' : ' ander'), onclick: () => !isMijn(p.naam) ? nietJouw(p.naam) : digitaal() ? nogNiet(p, s) : openKies(p.naam, v)}, s == null ? '' : (s === 0 ? '–' : s)));
     });
     return leeg(tr);
   };
@@ -520,7 +650,7 @@ function tekenTabel(){
   const extra = el('tr', {}, el('td', {class:'vak'}, 'Nóg \'n keâh vèf', el('small', {}, ' ×100')));
   spelers.forEach(p => {
     const s = p.scores.extra || 0;
-    extra.append(el('td', {class:'cel ' + (s ? '' : 'nul') + (p.naam === ikBen ? ' ik' : '') + (isNieuw(p.naam, 'extra') ? ' flits' : ''), onclick: () => isMijn(p.naam) ? openExtra(p.naam) : nietJouw(p.naam)}, s ? '+' + s * 100 : '–'));
+    extra.append(el('td', {class:'cel ' + (s ? '' : 'nul') + (isMijn(p.naam) ? ' ik' : '') + (isNieuw(p.naam, 'extra') ? ' flits' : ''), onclick: () => !isMijn(p.naam) ? nietJouw(p.naam) : digitaal() ? toonMelding('Dat telt ie vanzelf d\'rbij.') : openExtra(p.naam)}, s ? '+' + s * 100 : '–'));
   });
   body.append(leeg(extra));
   body.append(somRij('Onder', u => [u.onder + u.extra]));
@@ -537,7 +667,7 @@ function vierWinnaar(){
   const uit = stand.spelers.map(p => ({naam: p.naam, ...reken(p.scores)}));
   const vol = uit.every(u => u.ingevuld === ALLE_VAKKEN.length);
   if (!vol) return;
-  const sleutel = 'yahtzee_gevierd:' + uit.map(u => u.naam + u.totaal).join('|');
+  const sleutel = 'yahtzee_gevierd:' + stand.code + uit.map(u => u.naam + u.totaal).join('|');
   try { if (sessionStorage.getItem(sleutel)) return; sessionStorage.setItem(sleutel, '1'); } catch(e) {}
   const hoog = Math.max(...uit.map(u => u.totaal));
   const winnaars = uit.filter(u => u.totaal === hoog).map(u => u.naam);
@@ -591,6 +721,20 @@ const Feest = (() => {
 })();
 
 function nietJouw(naam){ toonMelding(`Da's de kaart van ${naam}. Afblèfe!`); }
+
+function nogNiet(p, s){
+  toonMelding(s != null ? 'Staat is staat, jochie!' : stand.klaar ? 'Potje is klaâh!' : aanZet() === p ? 'Eerst smète, dan pas invulle.' : 'Ho ho, jè bent nie an de beurt!');
+}
+// Digitaal: vak nemen met de stenen die er nu liggen (kan niet terug, dus even bevestigen)
+function openNeem(naam, v, wat){
+  if (bezig) return;
+  $('blad').replaceChildren(
+    el('h2', {}, `${v.naam}: ${wat} punte`),
+    el('p', {class:'uitleg'}, wat ? 'Neme? Terug ken nie.' : 'Dit levert niks op. Echt wegstreepe? Terug ken nie.'),
+    el('div', {class:'rij'}, el('button', {class:'licht', onclick: sluitKies}, 'Laat maâh'),
+      el('button', {class: wat ? '' : 'rood', onclick: () => { sluitKies(); doe(() => api.vul(naam, v.id, null)); }}, wat ? `Jâh, ${wat}!` : 'Jâh, wegstreepe')));
+  $('scherm').classList.add('open');
+}
 
 // ---------- Kiesvel ----------
 function sluitKies(){ $('scherm').classList.remove('open'); }
@@ -647,7 +791,7 @@ $('spelersKnop').addEventListener('click', () => {
   const los = benStarter() && stand.spelers.length > 1 ? [
     el('p', {class:'uitleg', style:'margin-top:20px'}, 'Wil iemand verdâh op een andâh telefoon? Koppel \'m los, dan ken ie z\'n naam opnieuw kieze.'),
     el('div', {class:'rij', style:'flex-direction:column'}, ...stand.spelers.filter(p => p.naam !== stand.starter).map(p =>
-      el('button', {class:'licht', onclick: () => { sluitKies(); doe(async () => { await api.loskoppelen(p.naam); toonMelding(`${p.naam} is losgekoppeld.`); }); }}, `${p.naam} loskoppele`))),
+      el('button', {class:'licht', onclick: () => { sluitKies(); doe(async () => { const s = await api.loskoppelen(p.naam); toonMelding(`${p.naam} is losgekoppeld.`); return s; }); }}, `${p.naam} loskoppele`))),
   ] : [];
   if (begonnen()) {
     $('blad').replaceChildren(el('h2', {}, 'Spelâhs'),
@@ -671,7 +815,7 @@ $('spelersKnop').addEventListener('click', () => {
     el('div', {class:'rij'}, el('button', {class:'licht', onclick: () => {
       const v = naam.value.trim().slice(0, 20); if (!v) { naam.focus(); return; }
       sluitKies();
-      doe(async () => { if (stand.spelers.length >= plekken()) await api.aantal(stand.spelers.length + 1); await api.meedoen(v); maakMijn(v); });
+      doe(async () => { if (stand.spelers.length >= plekken()) await api.aantal(stand.spelers.length + 1); return api.meedoen(v); });
     }}, 'Spelâh toevoege')),
   );
   $('scherm').classList.add('open');
@@ -682,26 +826,26 @@ $('stopKnop').addEventListener('click', () => {
     el('p', {class:'uitleg'}, 'Dan is de hele stand foetsie, voâh iedereen. Terug ken nie.'),
     el('div', {class:'rij'},
       el('button', {class:'licht', onclick: sluitKies}, 'Nee, doâhspele!'),
-      el('button', {class:'rood', onclick: () => { sluitKies(); laatst = ''; doe(() => api.stop()); }}, 'Jâh, stoppe')),
+      el('button', {class:'rood', onclick: () => { sluitKies(); laatst = ''; doe(async () => { await api.stop(); await naarBord(''); }); }}, 'Jâh, stoppe')),
   );
   $('scherm').classList.add('open');
 });
 $('deelKnop').addEventListener('click', async () => {
-  const url = location.origin + location.pathname + (PROEF ? '?proef=1' : '');
-  const tekst = 'Doe mee met SténuhSmeitûh, dobbele op z\'n Haags (de code zeg ik aan tafel): ';
+  const url = location.origin + location.pathname + '#' + stand.code;
+  const tekst = `Doe mee met SténuhSmeitûh, dobbele op z'n Haags! Bordje ${stand.code}: `;
   if (navigator.share) { try { await navigator.share({title: 'SténuhSmeitûh', text: tekst, url}); } catch(e) {} }
   else location.href = 'https://wa.me/?text=' + encodeURIComponent(tekst + url);
 });
 
 // ---------- Live houden ----------
 function zetLive(aan, tekst){ $('live').classList.toggle('aan', aan); $('liveTekst').textContent = tekst || (aan ? 'live' : 'effe verbinde…'); }
-api.luister(() => laad(), ok => zetLive(ok, 'proef'));
+let tik = 0;   // op het startscherm hoeft het maar elke 10 seconden
 // Elke 2 seconden even kijken of er iets veranderd is (alleen als het scherm aan staat)
-setInterval(() => { if (document.visibilityState === 'visible' && !bezig && !geenToegang) laad(); }, 2000);
+setInterval(() => { if (document.visibilityState === 'visible' && !bezig && (BORD || ++tik % 5 === 0)) laad(); }, 2000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') laad(); });
-if (PROEF) $('versie').textContent += ' · proef';
-laad().then(haalGalerij);
-setInterval(() => { if (document.visibilityState === 'visible' && !geenToegang) haalGalerij(); }, 30000);
+teken();
+laad();
+setInterval(() => { if (document.visibilityState === 'visible') haalGalerij(); }, 30000);
 </script>
 </body>
 </html>
