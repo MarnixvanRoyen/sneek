@@ -298,7 +298,7 @@
     <button class="btn deel" id="deelBtn" type="button" hidden>Deel je scoâh in je story</button>
     <div class="kampkeuze" id="kampKeuze" hidden><p>Voâh welk kamp rauz jè?</p><div class="rij"><button class="btn kamp" type="button" data-kamp="schev" aria-pressed="false">Scheveninge</button><button class="btn kamp" type="button" data-kamp="duin" aria-pressed="false">Duindorp</button></div></div>
     <button class="btn" id="startBtn">Beginne, joh!</button>
-    <p class="maker" id="makerStart">Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a><span class="volg"><br>Volg me voâh mooie Haagse plaatjes!<br><a class="en" lang="en" href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">Follow for Hague photos</a></span><span class="versie" id="versie"><br>versie 2026-12-21d</span></p>
+    <p class="maker" id="makerStart">Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a><span class="volg"><br>Volg me voâh mooie Haagse plaatjes!<br><a class="en" lang="en" href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">Follow for Hague photos</a></span><span class="versie" id="versie"><br>versie 2026-12-22a</span></p>
   </div>
 </div>
 
@@ -880,13 +880,15 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
   // Teste: ?proef=1 = nepcijfâhs op je eige scherm (Supabase blijft ongemoeid), zodat je de winnaar al kunt zien
   const PROEF = new URLSearchParams(location.search).get('proef') === '1';
   async function haalStand() {
-    if (PROEF) return {schev:{punte:48210}, duin:{punte:39770}, verborge:false, iemand:true};
+    if (PROEF) return {schev:{punte:48210}, duin:{punte:39770}, verborge:false, iemand:true, echt:true};
     try {
       const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/sneek_kamp_stand`, {method:'POST', headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'}, body:'{}'});
       if (!r.ok) return null;
       const st = {schev:{punte:0}, duin:{punte:0}, verborge:false, iemand:false};
       // Actie 54.6: zolang een kamp minder dan 5 spelâhs heeft (SQL 122, was 3), geeft Supabase geen punte (anders kun je raden wie voâh wie is)
-      for (const x of await r.json()) if (st[x.kamp]) { st.iemand = true; if (x.punten == null) st.verborge = true; else st[x.kamp].punte = +x.punten || 0; }
+      // echt = Supabase stuurt ook het aantal spelâhs mee. Op 31-12 is dat leeg: dan is de stand geheim (1 om 1, SQL 123)
+      const rijen = await r.json(); st.echt = rijen.length > 0 && rijen.every(x => x.spelers != null);
+      for (const x of rijen) if (st[x.kamp]) { st.iemand = true; if (x.punten == null) st.verborge = true; else st[x.kamp].punte = +x.punten || 0; }
       return st;
     } catch (e) { return null; }
   }
@@ -901,13 +903,16 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
   // Top 10 tekenen; staat de speler lager, dan komt zijn eigen regel er los onder
   // Stand van de kampe: de beste scoâhs van alle spelâhs per kamp opgeteld (keuze Marnix, chat 54.1)
   // Oudjaâh-strijd (actie 54.6): twee brandstapels, hoe meer punte hoe hogâh. Aftellen tot 00:00, dan in de fik + de winnaar.
-  let duel = null;   // {st, cv, klok, wie, brandVan, opgehaald}
+  let duel = null;   // {st, cv, klok, wie, brandVan, opgehaald, vraagOp}
+  // Na 00:00, zolang de echte uitslag nog nie binnen is (actie 54.7): stapels even hoog, geen kroon, "En de winnaar is…"
+  const GEEN_UITSLAG = {schev:{punte:1}, duin:{punte:1}, verborge:false, iemand:true, echt:false};
   function tekenStand(lijst) {
     const el = $('kampStand'), st = lijst.stand;
     if (!KERST || !st || !st.iemand) { el.hidden = true; duel = null; return; }
     el.innerHTML = '<canvas class="duel" id="duelCv" aria-hidden="true"></canvas><p class="aftel" id="aftelKlok"></p><p class="wie" id="duelWie"></p><button class="btn deel" id="feestDeel" type="button" hidden>Zet op je story</button>';
     el.hidden = false;
-    duel = {st, cv:$('duelCv'), klok:$('aftelKlok'), wie:$('duelWie'), knop:$('feestDeel'), brandVan: naOudjaar() ? -1e9 : null, opgehaald: naOudjaar(), tekst:''};
+    duel = {st, cv:$('duelCv'), klok:$('aftelKlok'), wie:$('duelWie'), knop:$('feestDeel'), brandVan: naOudjaar() ? -1e9 : null, opgehaald: naOudjaar() && !!st.echt, vraagOp: 0, tekst:''};
+    if (naOudjaar() && !duel.opgehaald) duel.st = GEEN_UITSLAG;
     duel.knop.addEventListener('click', deelFeest);
     duelTekst();
   }
@@ -916,7 +921,7 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
     const st = duel.st, nf = n => n.toLocaleString('nl-NL'), w = st.verborge ? null : winnaar(st);
     if (naOudjaar()) {
       duel.klok.textContent = 'Gelukkig Nieuwjaâh, âhwe!';
-      duel.wie.textContent = w ? `${KAMPE[w].naam} wint Oudjaâh 2026!` : 'Gelijkspel! Allebei de baas van het strand.';
+      duel.wie.textContent = !duel.opgehaald ? 'En de winnaar is…' : w ? `${KAMPE[w].naam} wint Oudjaâh 2026!` : 'Gelijkspel! Allebei de baas van het strand.';
       return;
     }
     const ms = OUDJAAR - Date.now(), s = Math.ceil(ms / 1000), dg = Math.floor(s / 86400), u = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
@@ -930,8 +935,12 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
     if (!duel || $('kampStand').hidden || $('ovLijst').hidden) return;
     const cv = duel.cv, r = cv.getBoundingClientRect(); if (!r.width) return;
     // Oudjaâh! Stapels in de fik, en de vastgezette uitslag ophale
-    if (naOudjaar() && duel.brandVan == null) { duel.brandVan = performance.now(); Geluid.vuur && Geluid.vuur(); VW.salvo = 12; }
-    if (naOudjaar() && !duel.opgehaald && performance.now() - (duel.brandVan || 0) > 4000) { duel.opgehaald = true; haalStand().then(st => { if (st && duel) { duel.st = st; duelTekst(); if (duel.plaatje) duel.plaatje = maakFeestPlaatje(st); } }); }
+    if (naOudjaar() && duel.brandVan == null) { duel.brandVan = performance.now(); duel.st = GEEN_UITSLAG; duel.vraagOp = performance.now() + 4000; Geluid.vuur && Geluid.vuur(); VW.salvo = 12; duelTekst(); }
+    // Uitslag ophale, en om de 3 seconde opnieuw tot de echte binnen is (klok van je telefoon loopt voâh, of effe geen internet)
+    if (naOudjaar() && !duel.opgehaald && performance.now() >= duel.vraagOp) {
+      const d = duel; d.vraagOp = Infinity;
+      haalStand().then(st => { d.vraagOp = performance.now() + 3000; if (st && st.echt) { d.st = st; d.opgehaald = true; if (d === duel) duelTekst(); } });
+    }
     if (duel.tik !== Math.floor(Date.now() / 1000)) { duel.tik = Math.floor(Date.now() / 1000); duelTekst(); }
     const d = Math.min(devicePixelRatio || 1, 3), w = Math.round(r.width), h = Math.round(r.height);
     if (cv.width !== w * d || cv.height !== h * d) { cv.width = w * d; cv.height = h * d; }
@@ -939,7 +948,7 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
     const brand = duel.brandVan == null ? -1 : Math.min(1, (performance.now() - duel.brandVan) / 6000);   // -1 = nog nie, 0 → 1 = vlamme, 1 = afterparty
     tekenTafereel(g, w, h, t, duel.st, brand);
     // Na het feest: storyknop (actie 54.6, keuze Marnix 21-12: geen naam, alleen het kamp)
-    if (brand >= 1 && duel.knop.hidden) { duel.knop.hidden = false; duel.plaatje = maakFeestPlaatje(duel.st); }
+    if (brand >= 1 && duel.opgehaald && duel.knop.hidden) { duel.knop.hidden = false; duel.plaatje = maakFeestPlaatje(duel.st); }
   }
   // De twee stapels (en na het feest de afterparty). brand: -1 = nog nie, 0 → 1 = vlamme, 1 = afterparty
   function tekenTafereel(g, w, h, t, st, brand) {
