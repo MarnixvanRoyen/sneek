@@ -213,6 +213,7 @@
   <div class="wie" id="wie" aria-live="polite"></div>
   <div class="stenen" id="stenen"></div>
   <button class="gooi" id="gooiKnop">Smèt ze!</button>
+  <button class="gooi" id="seintjeKnop" hidden>Geef een seintje</button>
   <div class="tip" id="tip"></div>
 </section>
 <main id="app"></main>
@@ -226,7 +227,7 @@
 </div>
 <div class="scherm" id="scherm"><div class="blad" id="blad"></div></div>
 <div class="maker"><span class="ooi"><svg viewBox="2 12 90 114" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M44 122 L58 122 M51 122 L51 74 C41 74 35 66 39 58 C45 47 64 48 86 62 C70 67 54 65 47 55 C40 45 34 36 36 26 C38 17 47 18 47 24 C47 29 40 29 38 24" stroke="currentColor" stroke-width="5"/><path d="M66 54 C74 56 80 59 86 62" stroke="#2f8f46" stroke-width="6"/><path d="M38 24 L6 32" stroke="#f5c518" stroke-width="5.5"/><circle cx="42.6" cy="22.4" r="2.2" fill="currentColor"/></svg></span>Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a></div>
-<div class="versie" id="versie">versie 2026-12-22a · actie 253.2</div>
+<div class="versie" id="versie">versie 2026-12-23a · actie 253.4</div>
 
 <script>
 "use strict";
@@ -593,10 +594,41 @@ function tekenTafel(){
   $('gooiKnop').hidden = !ik || nr >= 3;
   $('gooiKnop').disabled = bezig || (nr > 0 && vast.every(Boolean));
   $('gooiKnop').textContent = nr ? `${vast.some(Boolean) ? 'Smèt de rest' : 'Smèt alles opnieuw'}! (${nr} van 3 gehad)` : 'Smèt ze!';
+  // Net zelf geweest en de ander heeft nog nie gegooid? Dan ken je een seintje sture
+  const seintje = !!p && !ik && !w && !!stand.vorig && isMijn(stand.vorig.naam);
+  $('seintjeKnop').hidden = !seintje;
+  if (seintje) {
+    const al = gestuurd === beurtSleutel();
+    $('seintjeKnop').textContent = al ? `Nog een seintje voâh ${p.naam}` : `Geef ${p.naam} een seintje`;
+    $('seintjeKnop').classList.toggle('licht', al);
+  }
   $('tip').textContent = !p ? 'Tik op Dele en stuâh de link, of pas bè Spelâhs het aantal an.'
     : ik ? (nr === 0 ? (oud ? `${stand.vorig.naam} had ${vakNaam(stand.vorig.vak)}: ${stand.vorig.score}` : '') : nr < 3 ? 'Tevreden? Kies een groen vak. Iets beware? Tik die steen an.' : 'Klaâh met smète. Kies een groen vak.')
     : (oud ? `${stand.vorig.naam} had ${vakNaam(stand.vorig.vak)}: ${stand.vorig.score}` : '');
 }
+// Seintje: opent het deelvenster van de telefoon; je kiest zelf de chat, dus wij zien geen contacten
+let gestuurd = '', vorigSeintje = -1;
+// n = wie er an de beurt is, s = de scoâh die jij net pakte. Nooit twee keer achter elkaar dezelfde.
+const SEINTJES = [
+  n => `Hé ${n}, jè bent an de beurt! Smèt ze`,
+  n => `Slaap je, ${n}? De stene legge koud te worde`,
+  n => `Opschiete ${n}, me patat wor koud! Jè mot smète`,
+  n => `${n}, smète of wegweze! Jè bent an de beurt`,
+  n => `De ooievaâh staat al een uâh op één poot te wachte, ${n}. Jè mot smète`,
+  n => `Hallo ${n}, hiâh je dobbelstene. Kom je nog effe smète?`,
+  (n, s) => s ? `Ik heb net ${s} punte gepakt, ${n}. Doe dat maâh es na` : `Ik heb net een dikke nul gesmete, ${n}. Dit is je kans`,
+];
+function seintjeTekst(naam, score){
+  let i; do { i = Math.floor(Math.random() * SEINTJES.length); } while (i === vorigSeintje);
+  vorigSeintje = i;
+  return `${SEINTJES[i](naam, score)} 🎲 SténuhSmeitûh: `;
+}
+const beurtSleutel = () => `${stand.code}:${stand.beurt}:${reken(aanZet().scores).ingevuld}`;
+$('seintjeKnop').addEventListener('click', async () => {
+  const p = aanZet(); if (!p) return;
+  const sleutel = beurtSleutel();
+  if (await deel(seintjeTekst(p.naam, stand.vorig.score))) { gestuurd = sleutel; tekenTafel(); }
+});
 $('gooiKnop').addEventListener('click', () => { const nr = stand.worp ? stand.worp.nr : 0; doe(() => api.gooi(vast, nr)); $('gooiKnop').disabled = true; });
 
 function tekenTabel(){
@@ -830,12 +862,13 @@ $('stopKnop').addEventListener('click', () => {
   );
   $('scherm').classList.add('open');
 });
-$('deelKnop').addEventListener('click', async () => {
+// Deelvenster met een appje + de link van dit bordje. Geeft true als het gedeeld is, false bij annuleren.
+async function deel(tekst){
   const url = location.origin + location.pathname + '#' + stand.code;
-  const tekst = `Doe mee met SténuhSmeitûh, dobbele op z'n Haags! Bordje ${stand.code}: `;
-  if (navigator.share) { try { await navigator.share({title: 'SténuhSmeitûh', text: tekst, url}); } catch(e) {} }
-  else location.href = 'https://wa.me/?text=' + encodeURIComponent(tekst + url);
-});
+  if (!navigator.share) { location.href = 'https://wa.me/?text=' + encodeURIComponent(tekst + url); return true; }
+  try { await navigator.share({title: 'SténuhSmeitûh', text: tekst, url}); return true; } catch(e) { return false; }
+}
+$('deelKnop').addEventListener('click', () => deel(`Doe mee met SténuhSmeitûh, dobbele op z'n Haags! Bordje ${stand.code}: `));
 
 // ---------- Live houden ----------
 function zetLive(aan, tekst){ $('live').classList.toggle('aan', aan); $('liveTekst').textContent = tekst || (aan ? 'live' : 'effe verbinde…'); }
