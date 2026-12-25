@@ -1,0 +1,11 @@
+// Verbinding met de database (Supabase). Alleen de openbare sleutel; de functies staan in de privé repo (258_blackjack.sql).
+const URL_='https://bbmsggyqbhbcrziyblhr.supabase.co',KEY='sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o'
+export const pak=k=>{try{return localStorage.getItem(k)||''}catch{return''}},zet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}}
+// Zelfde sleutel, naam en startcode als SténuhSmeitûh: die hoef je dan maar één keer in te vullen
+let toestel=pak('yahtzee_toestel');if(!toestel){toestel=crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now();zet('yahtzee_toestel',toestel)}
+async function rpc(f,b,metToestel=true){let r;try{r=await fetch(`${URL_}/rest/v1/rpc/bj_${f}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify(metToestel?{p_toestel:toestel,...b}:b)})}catch{throw new Error('geen verbinding')}
+const u=await r.json().catch(()=>null);if(!r.ok)throw new Error(u?.message||'fout '+r.status);if(u?.fout)throw new Error(u.fout);return u}
+export const schoon=c=>String(c||'').toUpperCase().replace(/[^2-9A-HJKMNP-Z]/g,'').slice(0,6)
+export const start=c=>rpc('start',{p_code:c},false),mijn=()=>rpc('mijn',{}),laad=t=>rpc('laad',{p_tafel:t}),meedoen=(t,n)=>rpc('meedoen',{p_tafel:t,p_naam:n}),opstaan=t=>rpc('opstaan',{p_tafel:t}),
+inzet=(t,r,n)=>rpc('inzet',{p_tafel:t,p_ronde:r,p_bedrag:n}),bijkopen=t=>rpc('bijkopen',{p_tafel:t}),actie=(t,r,n,w)=>rpc('actie',{p_tafel:t,p_ronde:r,p_nr:n,p_wat:w}),doorgaan=(t,r)=>rpc('doorgaan',{p_tafel:t,p_ronde:r})
+export const vertaal=m=>({'geen toegang':'Die startcode klopt nie.','even dicht':'Te vaak fout gegokt. Wacht effe een kwartieâhtje.','geen tafel':'Deze tafel bestaat nie (meâh).','te veel tafels':'D\'r staan al te veel tafels.','naam is bezet':'Die naam zit al an tafel. Kies een andere.','tafel is vol':'Vol is vol! D\'r kenne vèf man an tafel.','ronde loopt':'De ronde loopt al, effe wachtûh.','niet jouw beurt':'Ho ho, jè bent nie an de beurt!','niet aan tafel':'Je zit nie meâh an tafel.','ongeldige inzet':'Die inzet ken nie.','dubbel kan niet':'Dubbel ken nu nie.','geen verbinding':'Geen verbinding. Nog een keâh probere?'}[m]||'D\'r ging iets mis. Nog een keâh probere?')
