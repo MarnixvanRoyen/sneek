@@ -251,6 +251,23 @@
   .kampkeuze.kies p{color:var(--geel);font-size:16px}
   .kampkeuze.kies{animation:kampSchud .45s}
   @keyframes kampSchud{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+  /* Startscherm (incident 259): eâhst je kamp, dan de startknop, daarna pas de uitleg en de scorelèst. Zo staat alles om te beginnen meteen in beeld. */
+  .overlay.start .kampkeuze{order:1;gap:6px;max-width:360px}
+  .overlay.start #startBtn{order:2;width:100%;max-width:360px;margin:4px 0 8px;font-family:"Titan One",sans-serif;font-weight:400;font-size:24px;padding:13px 20px}
+  .overlay.start .menu{order:3} .overlay.start .tip{order:4} .overlay.start #lijstBtn{order:5} .overlay.start .maker{order:6}
+  .overlay.start .kampkeuze p{font-size:17px;font-weight:900}
+  .overlay.start #ovTekst{font-size:18px;text-wrap:balance;font-weight:800;margin-bottom:10px}
+  .overlay.start .kampkeuze .rij{width:100%}
+  .overlay.start .btn.kamp{flex:1;margin-top:0;font-size:18px;padding:12px 6px;background:rgba(15,38,45,.85)}
+  .overlay.start .btn.kamp[aria-pressed="true"]{background:var(--groen,#2f8f46);color:#fff;border-color:var(--geel)}
+  .overlay.start .btn.kamp[aria-pressed="true"]::before{content:"✓ "}
+  .overlay.start #lijstBtn{font-size:14px;padding:7px 14px}
+  .overlay.start .ovlijst:not([hidden]) ~ #lijstBtn{order:0}   /* lèst open: 'Terug' meteen onder de lèst */
+  /* Wat je nu moet doen klopt zachies: eâhst de kampe, na je keuze de startknop */
+  .overlay.start.kiesnog .btn.kamp,.overlay.start:not(.kiesnog) #startBtn{animation:klop 1.3s ease-in-out infinite}
+  .overlay.start.kiesnog .btn.kamp{border-color:var(--geel)}
+  @keyframes klop{50%{transform:scale(1.035);box-shadow:0 0 0 5px rgba(245,197,24,.35)}}
+  @media (prefers-reduced-motion:reduce){.overlay.start.kiesnog .btn.kamp,.overlay.start:not(.kiesnog) #startBtn{animation:none}}
 </style>
 <!-- Bezoekersteller (GoatCounter): zonder cookies, geen persoonsgegevens. Dashboard: https://marremanrojas.goatcounter.com -->
 <script data-goatcounter="https://marremanrojas.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -277,7 +294,7 @@
     <div class="slangetje" id="slangetje" aria-hidden="true"><span></span><span style="animation-delay:.1s"></span><span style="animation-delay:.2s"></span><span style="animation-delay:.3s"></span><span style="animation-delay:.4s"></span><span style="animation-delay:.5s"></span><span style="animation-delay:.6s"></span></div>
     <h2 id="ovTitel">Hoi, âhwe!</h2>
     <div class="bigscore" id="bigScore" hidden></div>
-    <p id="ovTekst">Vreet zoveel mogelèk van 't menu. Kèk uit voâh de rand, je ège staart en de Haagse Regah!</p>
+    <p id="ovTekst">Hoe lang wordt jâh slang?</p>
     <div class="menu" id="menuKaart"><h3>Op 't menu, âhwe!</h3><ul id="menuLijst"></ul></div>
     <form class="scoreform" id="scoreForm" hidden>
       <label for="insta">Zet je naam op de lèst van Haagse Toppâhs</label>
@@ -287,7 +304,7 @@
       <p class="melding" id="melding"></p>
       <details class="privacy"><summary>Wat doe ik met je gegeves?</summary><p>Ik bewaar alleen je Insta-naam en je scoâh (die staan openbaar op de lèst en blève bewaard in de Hall of Fame van oude seizoene) en een onherkenbâh gemaakte code van je internetadres. Die code is alleen tegen valsspele en spamme en gaat na uiterlijk 30 dage weg. Je kamp (Scheveninge of Duindorp) bewaar ik ook, maâh dat ziet niemand: het telt alleen mee voâh de stand. Bezoeke telle we zonder cookies (GoatCounter). Wil je d'r af? Stuur een DM naar <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a>, dan haal ik je weg. Alles over privacy: <a href="https://www.marremanrojas.com/contact.html#privacy" target="_blank" rel="noopener">marremanrojas.com</a>.</p></details>
     </form>
-    <p class="tip" id="stuurTip"><span class="alleen-touch">Sture doe je doâh te vege. Effe tikke = pâhze.</span><span class="alleen-desk">Sture doe je met de pèltjes of WASD.</span></p>
+    <p class="tip" id="stuurTip">Kèk uit voâh de rand, je ège staart en de Haagse Regah!<br><span class="alleen-touch">Sture doe je doâh te vege. Effe tikke = pâhze.</span><span class="alleen-desk">Sture doe je met de pèltjes of WASD.</span></p>
     <section class="lijst ovlijst" id="ovLijst" hidden>
       <h2>Haagse Toppâhs <small id="seizoenNr">seizoen 2</small></h2>
       <p class="plek" id="plek"></p>
@@ -298,7 +315,7 @@
     <button class="btn deel" id="deelBtn" type="button" hidden>Deel je scoâh in je story</button>
     <div class="kampkeuze" id="kampKeuze" hidden><p>Voâh welk kamp rauz jè?</p><div class="rij"><button class="btn kamp" type="button" data-kamp="schev" aria-pressed="false">Scheveninge</button><button class="btn kamp" type="button" data-kamp="duin" aria-pressed="false">Duindorp</button></div></div>
     <button class="btn" id="startBtn">Beginne, joh!</button>
-    <p class="maker" id="makerStart">Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a><span class="volg"><br>Volg me voâh mooie Haagse plaatjes!<br><a class="en" lang="en" href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">Follow for Hague photos</a></span><span class="versie" id="versie"><br>versie 2026-12-22a</span></p>
+    <p class="maker" id="makerStart">Gemaakt doâh <a href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">@the_hague_beachlife</a><span class="volg"><br>Volg me voâh mooie Haagse plaatjes!<br><a class="en" lang="en" href="https://www.instagram.com/the_hague_beachlife/" target="_blank" rel="noopener">Follow for Hague photos</a></span><span class="versie" id="versie"><br>versie 2026-12-27a</span></p>
   </div>
 </div>
 
@@ -1445,7 +1462,7 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
         const dg = Math.ceil((OUDJAAR - Date.now()) / 864e5);
         ctx.save(); ctx.globalAlpha *= tg; ctx.translate(0, (1 - tg) * S * .8);
         tekst(zin, M, W * .74, S * .82, '#f5c518', S * .2);
-        tekst(dg > 1 ? `Nog ${dg} dage tot Oudjaâh: dan gaat de hoogste stapel de fik in!` : 'Om 00:00 gaan de stapels de fik in!', M, W * .81, S * .52, '#dce6e2', 0, '900');
+        tekst(dg > 1 ? `Nog ${dg} dage tot Oudjaâh: dan wint het kamp met de meeste punte!` : 'Om 00:00 gaan de stapels de fik in!', M, W * .81, S * .52, '#dce6e2', 0, '900');
         ctx.restore();
       }
       ctx.globalAlpha = 1;
@@ -2196,12 +2213,12 @@ const SUPABASE_KEY = 'sb_publishable_5jfRpWvEBOT3jN06Ajv9Ew_SvCJjU5o';
     VW.cv.hidden = false; stapelCv.hidden = false; kerstBovenCv.hidden = false; kerstOnderCv.hidden = false;
     $('kampKeuze').hidden = naOudjaar();   // na Oudjaâh hoef je geen kamp meer te kieze (actie 54.6)
     $('ovTitel').textContent = 'Rauze maâh, âhwe!';
-    $('ovTekst').textContent = "Help de brandstapel bouwe! Rauz pallets voâh je kamp en kerstbome voâh punte. Kèk uit voâh de rand, je ège staart en de Haagse Regah!";
+    $('ovTekst').textContent = "Rauz pallets en kerstbome! Wie pakt de meeste punte?";
     document.querySelector('#menuKaart h3').textContent = "Rauze, âhwe!";
     const knoppe = [...document.querySelectorAll('.btn.kamp')];
-    const zetKamp = k => { kamp = k; $('kampKeuze').classList.remove('kies'); $('kampKeuze').querySelector('p').textContent = 'Voâh welk kamp rauz jè?'; try { localStorage.setItem('snek-kamp', k); } catch (e) {} knoppe.forEach(b => b.setAttribute('aria-pressed', b.dataset.kamp === k)); };
+    const zetKamp = k => { kamp = k; ov.classList.remove('kiesnog'); $('kampKeuze').classList.remove('kies'); $('kampKeuze').querySelector('p').textContent = 'Voâh welk kamp rauz jè?'; try { localStorage.setItem('snek-kamp', k); } catch (e) {} knoppe.forEach(b => b.setAttribute('aria-pressed', b.dataset.kamp === k)); };
     knoppe.forEach(b => b.addEventListener('click', e => { e.stopPropagation(); Geluid.init(); zetKamp(b.dataset.kamp); }));
-    if (kamp !== 'geen') zetKamp(kamp);
+    if (kamp !== 'geen') zetKamp(kamp); else if (!naOudjaar()) ov.classList.add('kiesnog');   // incident 259
   }
   $('seizoenNr').textContent = 'seizoen ' + SEIZOEN;
 
