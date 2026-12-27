@@ -16,6 +16,7 @@ Nooit committen, pushen of mergen zonder ok, en nooit in een geplande taak.
 - **Nie aan Supabase of SQL.** De beveiliging (`start_potje`, `bewaar_score_potje`, tabellen) blijft ongemoeid; Sneek-SQL staat in de privé repo `marreman-rojas-website`.
 - **Geen geheimen** in deze repo (openbaar!). Alleen de publishable key bovenin `index.html` mag, die is openbaar bedoeld.
 - **Sneek houdt z'n eigen look:** Titan One + Nunito (zelf gehost in `fonts/`), zand `#ecd9a8`, rood `#d9432f`, zeeblauw `#16323b`. Nie de huisstijl van het dashboard (Italiana/Forum) gebruiken.
+- **Stoere uitstraling (27-12-2026, op verzoek van Marnix):** alleen in de Kerst Editie, gaat op 7-1 vanzelf weg. Schakelaar `STOER` in `index.html` (CSS onder `html.stoer`, tekeningen in functies met `st…`), plaat `stoer.webp`, lettertype Anton. Zonder bekèke: `?kerst=1&stoer=0`.
 - Teksten in het spel in plat Haags (regels: OVERZICHT.md deel 3); Pier, Kurhaus, Boulevard e.d. nie aanpassen.
 - Kleine wijzigingen: alleen de regels die veranderen, nooit het hele bestand overtypen.
 - Nieuw deelplaatje? `og.png?v=N` ophogen.
