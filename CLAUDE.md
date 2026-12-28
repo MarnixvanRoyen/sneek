@@ -20,6 +20,7 @@ Nooit committen, pushen of mergen zonder ok, en nooit in een geplande taak.
 - Teksten in het spel in plat Haags (regels: OVERZICHT.md deel 3); Pier, Kurhaus, Boulevard e.d. nie aanpassen.
 - Kleine wijzigingen: alleen de regels die veranderen, nooit het hele bestand overtypen.
 - Nieuw deelplaatje? `og.png?v=N` ophogen.
+- **Deeltegel Kerst Editie (28-12-2026):** tijdelijk `og-strijd.jpg` + tekst Scheveninge tege Duindorp. Gaat nie vanzelf weg: na Oudjaâh de oude og-regels en `og.png` terugzette (alleen na ok).
 - Chats die `index.html` raken **na elkaar**, nooit twee tegelijk (zie ACTIES.md → Volgorde).
 
 ## Mac
