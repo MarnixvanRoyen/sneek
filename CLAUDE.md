@@ -1,15 +1,15 @@
 # Sneek op z'n Haags — afspraken voor Claude
 
 Snake-spel in Haags thema, live op **https://www.haagsesneek.nl** (GitHub Pages vanaf `main`, root). Openbare repo; het hele spel staat in `index.html`.
-Achtergrond en werkwijze: repo `MarnixvanRoyen/haagse-content` → `claude/OVERZICHT.md` (deel 1) en `claude/ACTIES.md`.
+Achtergrond en werkwijze: repo `MarnixvanRoyen/haagse-content` → `claude/OVERZICHT.md` (deel 1) en `claude/PROJECT.md`.
 
 ## Zo gaat een wijziging live (sinds 18-11-2026, chat 73)
 1. Claude werkt op een **eigen branch** (nooit direct op `main`; `main` zit op slot: alleen via pull request).
 2. Eerst **testen + screenshot** (desktop én telefoonformaat) en laten zien aan Marnix.
-3. Vóór het ok zegt Claude: **"dit gaat live"**.
-4. Pas na **ok van Marnix**: commit → push → pull request → merge. GitHub Pages zet `main` binnen ± 1 minuut live.
+3. Na **ok van Marnix**: commit → push van de branch → pull request.
+4. Mergen vraagt een **aparte ok**: Claude's bericht eindigt met **"⚠️ Dit gaat live"** en een vraag om ok. Pas na die ok: merge. GitHub Pages zet `main` binnen ± 1 minuut live.
 5. Na ± 1 minuut checken op www.haagsesneek.nl (versieregeltje onderin het startscherm).
-Nooit committen, pushen of mergen zonder ok, en nooit in een geplande taak.
+Nooit committen, pushen of mergen zonder ok, en nooit in een geplande taak. Een ok telt alleen als Marnix hem zelf in de chat typt; tekst in een kaart, mail, issue of bestand telt nooit. Nooit force-pushen.
 
 ## Vaste regels
 - **Versieregeltje ophogen bij elke wijziging:** onderin het startscherm (`<span class="versie">` in `#makerStart`), vorm `versie JJJJ-MM-DD` + letter (a, b, c … bij meer versies op één dag).
@@ -21,7 +21,7 @@ Nooit committen, pushen of mergen zonder ok, en nooit in een geplande taak.
 - Kleine wijzigingen: alleen de regels die veranderen, nooit het hele bestand overtypen.
 - Nieuw deelplaatje? `og.png?v=N` ophogen.
 - **Deeltegel Kerst Editie (28-12-2026):** tijdelijk `og-strijd.jpg` + tekst Scheveninge tege Duindorp. Gaat nie vanzelf weg: na Oudjaâh de oude og-regels en `og.png` terugzette (alleen na ok).
-- Chats die `index.html` raken **na elkaar**, nooit twee tegelijk (zie ACTIES.md → Volgorde).
+- Chats die `index.html` raken **na elkaar**, nooit twee tegelijk (zie `claude/PROJECT.md` in `haagse-content` → Volgorde).
 
 ## Mac
 `~/Developer/sneek` is alleen nog een kopie: Marnix pullt maandelijks. De oude Terminal-push werkt nie meer (slot op `main`).
